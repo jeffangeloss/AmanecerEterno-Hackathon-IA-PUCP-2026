@@ -1,0 +1,303 @@
+{
+ "generado": "2026-11-27 02:19:49",
+ "script": "train/exportar_final.py",
+ "versiones": {
+  "python": "3.14.5",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "torch": "2.14.1+cu130",
+  "hilos_torch": 6,
+  "omp": "6"
+ },
+ "dispositivo_gfs_interp": "cuda (train_v2 uso cuda)",
+ "n_train": 2935,
+ "n_fit_mos": 2911,
+ "n_dias_00": 122,
+ "t_end": "2024-06-30 23:00:00",
+ "fuentes": {
+  "train_v2": {
+   "archivo": "train_v2.py",
+   "md5": "dd5be7238c9121d9ec20467248ad22d2",
+   "coincide_plan": true
+  },
+  "mos3_train": {
+   "archivo": "mos3_train.py",
+   "md5": "a43baee21b6e8a24040c1dd5c4c038ef",
+   "coincide_plan": true
+  },
+  "eda_tiempo_e_sub00": {
+   "archivo": "eda/eda_tiempo_e_sub00.py",
+   "md5": "31829d0861113f49c4e4216330f9776d",
+   "coincide_plan": true
+  },
+  "blend_comp": {
+   "archivo": "blend_comp.py",
+   "md5": "9e55b59daa395c028931f3dc07e6817a",
+   "coincide_plan": true
+  },
+  "empalmar_00utc": {
+   "archivo": "empalmar_00utc.py",
+   "md5": "1c9a4f22d7815cad3bdfe78adacab60d",
+   "coincide_plan": null
+  },
+  "ajustar_hora": {
+   "archivo": "ajustar_hora.py",
+   "md5": "1328a498e01f156f11a97ed283bff403",
+   "coincide_plan": null
+  },
+  "eda_tiempo_comun": {
+   "archivo": "eda/eda_tiempo_comun.py",
+   "md5": "cf01b7fca194f8c3f8d3a0469c04e7db",
+   "coincide_plan": null
+  }
+ },
+ "chequeos": {
+  "clim_unet_igual_clim_mos3": {
+   "valor": true,
+   "ok": true
+  },
+  "est20_primeros5_igual_base": {
+   "valor": true,
+   "ok": true
+  },
+  "gfs_interp_cuda_vs_cpu_max_abs": {
+   "valor": 6.103515625e-05,
+   "ok": true
+  },
+  "atajo_pendiente_media_vs_log": {
+   "valor": {
+    "RH": 1.14252,
+    "T": 0.71616,
+    "U": 0.87791,
+    "V": 0.70909
+   },
+   "ok": true,
+   "detalle": "log [1.143, 0.716, 0.878, 0.709]"
+  },
+  "atajo_sd_residual_vs_log": {
+   "valor": {
+    "RH": 10.73627,
+    "T": 0.98455,
+    "U": 1.77589,
+    "V": 1.58686
+   },
+   "ok": true,
+   "detalle": "log [10.736, 0.985, 1.776, 1.587]"
+  },
+  "slope_cuda_vs_cpu_max_abs": {
+   "valor": 2.1457672119140625e-06,
+   "ok": true
+  },
+  "gfs_clim_cuda_vs_cpu_max_abs": {
+   "valor": 9.1552734375e-05,
+   "ok": true
+  },
+  "blend3_k_alphas": {
+   "valor": {
+    "k": 384,
+    "alpha_global": 6812.920690579608,
+    "alpha_local": {
+     "RH": 3.1622776601683795,
+     "T": 1.0,
+     "U": 316.22776601683796,
+     "V": 100.0
+    }
+   },
+   "ok": true
+  },
+  "mos_filas_ajuste": {
+   "valor": 2911,
+   "ok": true
+  },
+  "mos_global_vs_mos3g_tau45_test.npy": {
+   "valor": 0.0,
+   "ok": true
+  },
+  "mos_local_mu_sd_iguales_global": {
+   "valor": true,
+   "ok": true
+  },
+  "mos_local_vs_mos3l_tau45_test.npy": {
+   "valor": 0.0,
+   "ok": true
+  },
+  "especialista00_vs_sub_todo20_00utc.csv": {
+   "valor": {
+    "RH": 0.0,
+    "T": 0.0,
+    "U": 0.0,
+    "V": 0.0
+   },
+   "ok": true,
+   "detalle": "80850 filas 00 UTC"
+  },
+  "unet_copiadas_y_cargadas_strict": {
+   "valor": {
+    "cnn": 20,
+    "extra": 10
+   },
+   "ok": true
+  }
+ },
+ "archivos": {
+  "config.json": {
+   "bytes": 5488,
+   "md5": "8204f517e83ae6ddaebed143f4db9990"
+  },
+  "especialista00.npz": {
+   "bytes": 1960964,
+   "md5": "d819ad9de0b5dfd60238d95bcb53d5b0"
+  },
+  "estaticos.npz": {
+   "bytes": 316833,
+   "md5": "f286be72d42c990ff0e5164881d4e89a"
+  },
+  "mos_global_pca.npz": {
+   "bytes": 1365624,
+   "md5": "27e3bb0ad7c06fe9205f87b74b052095"
+  },
+  "mos_global_W0.npy": {
+   "bytes": 45158528,
+   "md5": "6a6dba2e52c4c902f57665ab1850723c"
+  },
+  "mos_global_W1.npy": {
+   "bytes": 45158528,
+   "md5": "a0c8e6f5145a92f94ce1062e845ceb5e"
+  },
+  "mos_global_W2.npy": {
+   "bytes": 46138528,
+   "md5": "27b50f038bb0047c98441629fdd631d9"
+  },
+  "mos_local.npz": {
+   "bytes": 13257400,
+   "md5": "441c11bbe649dfc18a2a1ebe3dbb82a0"
+  },
+  "unet/full19_base_s0.pt": {
+   "bytes": 16546385,
+   "md5": "9f41c11e735f28d5bc54073346e3332b"
+  },
+  "unet/full19_base_s1.pt": {
+   "bytes": 16546385,
+   "md5": "2f4091639414da5a9753bd8e4d4faf10"
+  },
+  "unet/full19_base_s2.pt": {
+   "bytes": 16546385,
+   "md5": "d391307a10ec7d8df7b4d43bf6d9a52b"
+  },
+  "unet/full19_base_s3.pt": {
+   "bytes": 16546385,
+   "md5": "d1bbe35cfc0366da220fbde7fda44ecb"
+  },
+  "unet/full19_base_s4.pt": {
+   "bytes": 16546385,
+   "md5": "df804452c8f859c73d0a8e3ef19b5234"
+  },
+  "unet/full19_c_s0.pt": {
+   "bytes": 16580684,
+   "md5": "a567ddbd9ebebcf51c59cc8e49964fc0"
+  },
+  "unet/full19_c_s1.pt": {
+   "bytes": 16580684,
+   "md5": "a9e543a7eb1307a29b6527ee94a06ecc"
+  },
+  "unet/full19_c_s2.pt": {
+   "bytes": 16580684,
+   "md5": "72e51c09cc2ffa3ef41bad11068e797c"
+  },
+  "unet/full19_c_s3.pt": {
+   "bytes": 16580684,
+   "md5": "8e7f72804f180f49bd3a6a3e3be9ac6e"
+  },
+  "unet/full19_c_s4.pt": {
+   "bytes": 16580684,
+   "md5": "90d44327ea3457f0b3748fd9cb30d196"
+  },
+  "unet/full19skip_base_s0.pt": {
+   "bytes": 16546733,
+   "md5": "9c64c98a6e47236cafa3d9847def8260"
+  },
+  "unet/full19skip_base_s1.pt": {
+   "bytes": 16546733,
+   "md5": "e077e23cdc5f739ea801ce862e8527a4"
+  },
+  "unet/full19skip_base_s2.pt": {
+   "bytes": 16546733,
+   "md5": "81ba6c384c3ce1c9a2fb84067fec0070"
+  },
+  "unet/full19skip_base_s3.pt": {
+   "bytes": 16546733,
+   "md5": "f5310ab7086a6442b01f55f64d7a5358"
+  },
+  "unet/full19skip_base_s4.pt": {
+   "bytes": 16546733,
+   "md5": "963f2f82ec253f890988aec2c2bdf19e"
+  },
+  "unet/full19skip_c_s0.pt": {
+   "bytes": 16581032,
+   "md5": "d329eded4e0e51d1d2e1235dbdbd4427"
+  },
+  "unet/full19skip_c_s1.pt": {
+   "bytes": 16581032,
+   "md5": "623b7eb69e0cfc63f479b7865521f238"
+  },
+  "unet/full19skip_c_s2.pt": {
+   "bytes": 16581032,
+   "md5": "00ca6b0c6862060bd8e74bbf6ae6e862"
+  },
+  "unet/full19skip_c_s3.pt": {
+   "bytes": 16581032,
+   "md5": "c07417e3e69b833ef3beba4052dce894"
+  },
+  "unet/full19skip_c_s4.pt": {
+   "bytes": 16581032,
+   "md5": "1e8f74d5eb078fe9c483658702caa83b"
+  },
+  "unet/full40s20_base_s0.pt": {
+   "bytes": 16546646,
+   "md5": "f7fdaea69ffe00600d1d77732abff0dd"
+  },
+  "unet/full40s20_base_s1.pt": {
+   "bytes": 16546646,
+   "md5": "af95fd533d3509360a8c1ca7c7352e86"
+  },
+  "unet/full40s20_base_s2.pt": {
+   "bytes": 16546646,
+   "md5": "549b2aa46a03541f94f5a70a4d8c5ee8"
+  },
+  "unet/full40s20_base_s3.pt": {
+   "bytes": 16546646,
+   "md5": "3ddbcdceb33155001dd1848b453fa6a9"
+  },
+  "unet/full40s20_base_s4.pt": {
+   "bytes": 16546646,
+   "md5": "5f0382f9be4cd1a93cfa9868737763ab"
+  },
+  "unet/full40s20_c_s0.pt": {
+   "bytes": 16580945,
+   "md5": "14b9cbc9162e1619c2e01cbc0194eb59"
+  },
+  "unet/full40s20_c_s1.pt": {
+   "bytes": 16580945,
+   "md5": "8de06e0b887ccfa9d8f0112d1e6892d9"
+  },
+  "unet/full40s20_c_s2.pt": {
+   "bytes": 16580945,
+   "md5": "66c155665cfacd0e6927651a6f40a7cf"
+  },
+  "unet/full40s20_c_s3.pt": {
+   "bytes": 16580945,
+   "md5": "33c187710d812c76122e1ebc025ef553"
+  },
+  "unet/full40s20_c_s4.pt": {
+   "bytes": 16580945,
+   "md5": "ce14353329a51b5a812f0d323c20145e"
+  },
+  "unet_stats.npz": {
+   "bytes": 1922598,
+   "md5": "058626e78aa3584236402443d377081c"
+  }
+ },
+ "total_bytes": 652196616,
+ "segundos": 198.7,
+ "nota_i00": "config.json actualizado: correccion_i00 (I00) reemplaza correccion_12utc; los demas archivos son los del envio 6 exportados por train/exportar_final.py"
+}

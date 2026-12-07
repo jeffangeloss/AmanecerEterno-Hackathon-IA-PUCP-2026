@@ -31,7 +31,33 @@ import time
 from datetime import datetime, timezone
 
 import numpy as np
-import requests
+try:
+    import requests
+except ImportError:      # entorno sin requests: mismo contrato mínimo con urllib (get -> status_code, json(), raise_for_status())
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    class _Resp:
+        def __init__(self, code, body):
+            self.status_code, self._body = code, body
+
+        def json(self):
+            return json.loads(self._body)
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(f"HTTP {self.status_code}: {self._body[:200]!r}")
+
+    class requests:      # noqa: N801
+        @staticmethod
+        def get(url, params=None, timeout=60):
+            u = url + ("?" + urllib.parse.urlencode(params) if params else "")
+            try:
+                with urllib.request.urlopen(u, timeout=timeout) as r:
+                    return _Resp(r.status, r.read())
+            except urllib.error.HTTPError as e:
+                return _Resp(e.code, e.read())
 
 API = "https://api.open-meteo.com/v1/forecast"
 API_HIST = "https://historical-forecast-api.open-meteo.com/v1/forecast"

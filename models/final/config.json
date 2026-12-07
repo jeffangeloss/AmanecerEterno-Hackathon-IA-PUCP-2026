@@ -1,0 +1,334 @@
+{
+ "modelo": "AmanecerEterno, envio final de Kaggle (hackathon-ia-pucp-2026): envio 6 + correccion I00",
+ "envio": {
+  "numero": "6 + I00",
+  "publico": 0.51381,
+  "archivo": "sub_i00.zip",
+  "envio_6": {
+   "numero": 6,
+   "publico": 0.51119,
+   "nota": "sin ninguna correccion posterior al blend y al especialista de las 00 UTC"
+  }
+ },
+ "vars": [
+  "RH",
+  "T",
+  "U",
+  "V"
+ ],
+ "unidades": [
+  "%",
+  "K",
+  "m/s",
+  "m/s"
+ ],
+ "convenciones": "X GFS (n,17,13,4) fila 0 = norte; salida WRF (n,70,35,4) fila 0 = sur; times YYYYMMDDHH UTC",
+ "unet": {
+  "ctx": 3,
+  "lags": [
+   2,
+   1,
+   0
+  ],
+  "w": 64,
+  "cnn": [
+   {
+    "archivo": "full40s20_base_s0.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_base_s1.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_base_s2.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_base_s3.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_base_s4.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_c_s0.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_c_s1.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_c_s2.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_c_s3.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full40s20_c_s4.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_base_s0.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_base_s1.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_base_s2.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_base_s3.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_base_s4.pt",
+    "terreno": false,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_c_s0.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_c_s1.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_c_s2.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_c_s3.pt",
+    "terreno": true,
+    "atajo": false
+   },
+   {
+    "archivo": "full19_c_s4.pt",
+    "terreno": true,
+    "atajo": false
+   }
+  ],
+  "extra": [
+   {
+    "archivo": "full19skip_base_s0.pt",
+    "terreno": false,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_base_s1.pt",
+    "terreno": false,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_base_s2.pt",
+    "terreno": false,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_base_s3.pt",
+    "terreno": false,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_base_s4.pt",
+    "terreno": false,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_c_s0.pt",
+    "terreno": true,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_c_s1.pt",
+    "terreno": true,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_c_s2.pt",
+    "terreno": true,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_c_s3.pt",
+    "terreno": true,
+    "atajo": true
+   },
+   {
+    "archivo": "full19skip_c_s4.pt",
+    "terreno": true,
+    "atajo": true
+   }
+  ],
+  "salida": "clim[h] + atajo + red(x, h) * anom_sd (atajo y anom_sd_skip solo en extra)"
+ },
+ "mos_global": {
+  "k": 384,
+  "alpha": 6812.920690579608,
+  "tau_dias": 45.0,
+  "offs": [
+   -6,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   6
+  ],
+  "archivos_W": [
+   "mos_global_W0.npy",
+   "mos_global_W1.npy",
+   "mos_global_W2.npy"
+  ],
+  "filas_W": [
+   [
+    0,
+    1152
+   ],
+   [
+    1152,
+    2304
+   ],
+   [
+    2304,
+    3481
+   ]
+  ],
+  "excluye_dia": "20240311",
+  "t_end": "2024-06-30 23:00:00",
+  "n_ajuste": 2911
+ },
+ "mos_local": {
+  "alpha": {
+   "RH": 3.1622776601683795,
+   "T": 1.0,
+   "U": 316.22776601683796,
+   "V": 100.0
+  },
+  "tau_dias": 45.0,
+  "offs": [
+   -6,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   6
+  ],
+  "chunk": 70,
+  "n_ajuste": 2911
+ },
+ "especialista_00utc": {
+  "hora": 0,
+  "lam": 0.01,
+  "n_dias": 122,
+  "clip_rh": [
+   0.0,
+   100.0
+  ],
+  "excluye_dia": "20240311"
+ },
+ "blend": {
+  "orden": [
+   "cnn",
+   "mos_global",
+   "mos_local",
+   "extra"
+  ],
+  "pesos4": {
+   "RH": [
+    0.0,
+    0.4,
+    0.2,
+    0.4
+   ],
+   "T": [
+    0.0,
+    0.2,
+    0.3,
+    0.5
+   ],
+   "U": [
+    0.3,
+    0.3,
+    0.0,
+    0.4
+   ],
+   "V": [
+    0.6,
+    0.1,
+    0.1,
+    0.2
+   ]
+  },
+  "clip_min": [
+   0.0,
+   259.1420593261719,
+   -19.8124942779541,
+   -17.605457305908203
+  ],
+  "clip_max": [
+   100.0,
+   302.4205017089844,
+   26.889135360717773,
+   17.474939346313477
+  ]
+ },
+ "correccion_i00": {
+  "horas_utc": [
+   12,
+   15,
+   18,
+   21
+  ],
+  "factor": 0.7,
+  "b_T": {
+   "12": -0.44176425678041864,
+   "15": -0.34449911846016307,
+   "18": -0.27745698089154747,
+   "21": -0.16013246052466745
+  },
+  "c_T": {
+   "12": -0.30923497974629305,
+   "15": -0.24114938292211413,
+   "18": -0.1942198866240832,
+   "21": -0.11209272236726721
+  },
+  "rh": {
+   "a": 17.67,
+   "b": 243.5,
+   "min": 0.0,
+   "max": 100.0
+  },
+  "origen": "c(h) = factor * b_T(h); b_T(h) = media de dominio y dias de (Y - E6)[T] en val oficial (t >= 2024061600) por hora UTC, E6 = envio 6 (blend con especialista 00 UTC, sin correccion), T en K. A esas horas: T += c; RH = clip(RH - RH*a*b/(T_antes_C + b)**2 * c, min, max). Fuente work/sc/backtest/i00_coef.json y armar_i00.py"
+ }
+}

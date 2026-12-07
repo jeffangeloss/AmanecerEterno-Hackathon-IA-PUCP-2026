@@ -2,11 +2,19 @@
 data/*
 !data/README.md
 *.npz
+!models/final/*.npz
+data/*.npz
+data/*.csv
 *.csv
+*.csv.gz
+train/submission.csv
+!train/experimentos.csv
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
+app/backend/gfs_cache*.npz
 salidas/
+mlruns/
 
 # Python
 __pycache__/
@@ -18,3 +26,24 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+
+# Logs del IA LAB (traen rutas absolutas de la PC del laboratorio)
+logs/
+
+# Salidas del modo completo del cuaderno (pesos reentrenados, no se suben)
+models/validacion*/
+models/final_reentrenado*/
+
+# Pesos del modelo final (van a Drive o Hugging Face, T02; estaticos.npz espera a T07)
+models/final/*.npz
+models/final/*.npy
+models/final/unet/
+
+# Predicciones del test (T01 decide si van al repositorio público; Bases, p. 6, regla 7c)
+train/referencia_envio_final.zip
+
+# Sistema y herramientas locales
+.DS_Store
+.orchestra/
+.env.*
+node_modules/

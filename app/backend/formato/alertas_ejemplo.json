@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generado_utc": "2026-11-27T06:12:00Z",
+  "gfs_corrida_utc": "2026-11-27T00:00:00Z",
+  "modelo": "AmanecerEterno 0.6 (U-Net + atajo GFS + MOS + especialista 00 UTC)",
+  "umbrales_c": {"provisional": true, "rojo_si_t_min_menor_o_igual": 0.0, "amarillo_si_t_min_menor_o_igual": 3.0},
+  "niveles": {"0": "verde", "1": "amarillo", "2": "rojo"},
+  "caserios": [
+    {
+      "id": "marcara",
+      "nombre": "Marcará",
+      "fila": 41, "col": 20,
+      "lat": -9.33, "lon": -77.60, "altitud_m": 2750,
+      "amanecer": {"fecha_local": "2026-11-28", "hora_local": "06:00", "t_min_c": -1.2, "rh_pct": 78, "viento_ms": 1.4},
+      "nivel": 2,
+      "mensaje": {
+        "es": "Mañana al amanecer: helada en Marcará (-1 °C). Cubre tus cultivos y abriga a tus animales.",
+        "qu_ancash": null,
+        "audio_qu_ancash": null
+      },
+      "horas": [
+        {"t_utc": "2026-11-27T12:00:00Z", "t_c": 6.8, "rh_pct": 64, "u_ms": 0.9, "v_ms": -1.1},
+        {"t_utc": "2026-11-27T15:00:00Z", "t_c": 14.2, "rh_pct": 41, "u_ms": 2.3, "v_ms": 0.4}
+      ]
+    }
+  ]
+}
