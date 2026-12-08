@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "_nota": "Ejemplo de forma: arreglos recortados (malla 3 x 2, 2 días, 2 caseríos, 3 horas). El real trae malla 70 x 35, 7 días, 17 caseríos y 168 horas por caserío.",
+  "meta": {
+    "generado_utc": "2026-12-08T15:00:00Z",
+    "gfs_corrida_utc": "2026-12-08T06:00:00Z",
+    "modelo": "sub_i00: envío 6 + ajuste por hora I00 (models/final), uno de los 2 envíos finales de Kaggle",
+    "envio_kaggle": "sub_i00 (ref 59374878, público 0,51381)",
+    "indice": "cip_85",
+    "cultivar": "S",
+    "umbral_bu": 30,
+    "umbral_atento_bu": 20,
+    "nota_umbral_atento": "umbral 20 propio del equipo",
+    "min_dias": 5,
+    "piso": "gfs_tal_cual",
+    "periodo": "pronostico",
+    "dia_cip": "13:00 a 12:59 hora de Perú; la fecha de cada día es la de su inicio",
+    "n_dias": 2,
+    "suavizado_00utc": "la hora de las 7 p. m. (00 UTC) del modelo es el promedio de las 6 p. m. y las 8 p. m.",
+    "lluvia_rotulo": "lluvia del GFS de 27 km, el modelo no la reduce",
+    "niveles": [
+      {"id": "proteja", "mensaje": "Proteja el cultivo", "regla": "el modelo acumula 30 BU o más, con o sin el GFS"},
+      {"id": "revise", "mensaje": "Revise el cultivo en los próximos 3 días", "regla": "solo el GFS tal cual acumula 30 BU o más"},
+      {"id": "atento", "mensaje": "Esté atento al cultivo", "regla": "el modelo acumula de 20 a 29 BU (umbral 20 propio del equipo)"},
+      {"id": "bajo", "mensaje": "Riesgo bajo por ahora", "regla": "el modelo acumula menos de 20 BU"}
+    ],
+    "avisos": []
+  },
+  "malla": {"lats": [-9.9, -9.87, -9.84], "lons": [-77.6, -77.57]},
+  "dias": ["2026-12-08", "2026-12-09"],
+  "mapas": {
+    "modelo": [[[0, 1], [2, 3], [4, 5]], [[0, 0], [1, 7], [7, 7]]],
+    "gfs": [[[0, 0], [1, 1], [2, 2]], [[0, 0], [0, 6], [7, 7]]],
+    "aplicaciones_modelo": [[0, 0], [0, 1], [1, 1]],
+    "aplicaciones_gfs": [[0, 0], [0, 0], [1, 1]]
+  },
+  "caserios": [
+    {
+      "id": "carachuco",
+      "nombre": "Carachuco",
+      "lat": -9.1907,
+      "lon": -77.9978,
+      "altitud_m": 2899,
+      "fila": 2,
+      "col": 1,
+      "dz_m": -355,
+      "dias": [
+        {"fecha": "2026-12-08",
+         "modelo": {"horas_humedas": 12, "t_media_c": 9.4, "bu": 3},
+         "gfs": {"horas_humedas": 8, "t_media_c": 8.1, "bu": 2},
+         "gfs_altura": {"horas_humedas": 10, "t_media_c": 11.2, "bu": 3}},
+        {"fecha": "2026-12-09",
+         "modelo": {"horas_humedas": 0, "t_media_c": null, "bu": 0},
+         "gfs": {"horas_humedas": 0, "t_media_c": null, "bu": 0},
+         "gfs_altura": {"horas_humedas": 0, "t_media_c": null, "bu": 0}}
+      ],
+      "bu_total": {"modelo": 33, "gfs": 32, "gfs_altura": 31},
+      "aplicaciones": {"modelo": ["2026-12-13"], "gfs": ["2026-12-13"], "gfs_altura": ["2026-12-13"]},
+      "lo_marca": "modelo_y_gfs",
+      "nivel": "proteja",
+      "mensaje": "Proteja el cultivo",
+      "orden_bu_modelo": 1,
+      "manana_sugerida": "2026-12-12T06:00-05:00",
+      "manana_motivo": "sin_lluvia_ni_viento",
+      "horas": [
+        {"t_peru": "2026-12-08T13:00-05:00", "rh_pct": 71, "t_c": 12.3, "viento_ms": 1.8, "lluvia_gfs_mm": 0.0},
+        {"t_peru": "2026-12-08T14:00-05:00", "rh_pct": 68, "t_c": 12.9, "viento_ms": 2.1, "lluvia_gfs_mm": 0.3},
+        {"t_peru": "2026-12-08T15:00-05:00", "rh_pct": 66, "t_c": 12.6, "viento_ms": 2.4, "lluvia_gfs_mm": null}
+      ],
+      "parte_texto": "Rancha al día, Carachuco: proteja el cultivo. ...",
+      "audio": null
+    },
+    {
+      "id": "huaraz",
+      "nombre": "Huaraz",
+      "lat": -9.5333,
+      "lon": -77.5333,
+      "altitud_m": 3052,
+      "fila": 0,
+      "col": 0,
+      "dz_m": -757,
+      "dias": [
+        {"fecha": "2026-12-08",
+         "modelo": {"horas_humedas": 0, "t_media_c": null, "bu": 0},
+         "gfs": {"horas_humedas": 0, "t_media_c": null, "bu": 0},
+         "gfs_altura": {"horas_humedas": 0, "t_media_c": null, "bu": 0}},
+        {"fecha": "2026-12-09",
+         "modelo": {"horas_humedas": 0, "t_media_c": null, "bu": 0},
+         "gfs": {"horas_humedas": 0, "t_media_c": null, "bu": 0},
+         "gfs_altura": {"horas_humedas": 0, "t_media_c": null, "bu": 0}}
+      ],
+      "bu_total": {"modelo": 0, "gfs": 0, "gfs_altura": 0},
+      "aplicaciones": {"modelo": [], "gfs": [], "gfs_altura": []},
+      "lo_marca": "ninguno",
+      "nivel": "bajo",
+      "mensaje": "Riesgo bajo por ahora",
+      "orden_bu_modelo": 2,
+      "manana_sugerida": null,
+      "manana_motivo": null,
+      "horas": [
+        {"t_peru": "2026-12-08T13:00-05:00", "rh_pct": 50, "t_c": 15.1, "viento_ms": 2.0, "lluvia_gfs_mm": 0.0}
+      ],
+      "parte_texto": "Rancha al día, Huaraz: riesgo bajo por ahora. ...",
+      "audio": null
+    }
+  ]
+}

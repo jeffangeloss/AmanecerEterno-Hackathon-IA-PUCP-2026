@@ -2,7 +2,6 @@
 data/*
 !data/README.md
 *.npz
-!models/final/*.npz
 data/*.npz
 data/*.csv
 *.csv
@@ -34,7 +33,7 @@ logs/
 models/validacion*/
 models/final_reentrenado*/
 
-# Pesos del modelo final (van a Drive o Hugging Face, T02; estaticos.npz espera a T07)
+# Pesos del modelo final: van al Release pesos-v1 y se bajan con models/descargar_pesos.py
 models/final/*.npz
 models/final/*.npy
 models/final/unet/

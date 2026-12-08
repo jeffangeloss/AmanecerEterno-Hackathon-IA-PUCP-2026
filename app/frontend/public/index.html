@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F3A5F">
+  <title>Rancha al día · riesgo de rancha de la papa por caserío</title>
+  <meta name="description" content="Riesgo de rancha (tizón tardío) de la papa por caserío del Callejón de Huaylas y Pamparomás, Áncash, para el día en curso y los 6 siguientes.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 2h8l6 6v8l-6 6H8l-6-6V8z' fill='%231F3A5F'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Íconos y patrones compartidos (no ocupan espacio) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-proteja" viewBox="0 0 24 24">
+        <path d="M8 1.5h8L22.5 8v8L16 22.5H8L1.5 16V8z" fill="currentColor"/>
+        <path d="M12 6.5v6.5" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke:var(--glifo,#fff)"/>
+        <circle cx="12" cy="17" r="1.6" style="fill:var(--glifo,#fff)"/>
+      </symbol>
+      <symbol id="i-revise" viewBox="0 0 24 24">
+        <path d="M12 1.8 23 21H1z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M12 9v6" fill="none" stroke-width="2.4" stroke-linecap="round" style="stroke:var(--glifo,#fff)"/>
+        <circle cx="12" cy="18" r="1.4" style="fill:var(--glifo,#fff)"/>
+      </symbol>
+      <symbol id="i-atento" viewBox="0 0 24 24">
+        <path d="M12 1 23 12 12 23 1 12z" fill="currentColor"/>
+        <circle cx="12" cy="12" r="3.6" fill="none" stroke-width="2.4" style="stroke:var(--glifo,#fff)"/>
+      </symbol>
+      <symbol id="i-bajo" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="currentColor"/>
+        <path d="m6.8 12.4 3.6 3.6 6.8-7.4" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--glifo,#fff)"/>
+      </symbol>
+      <symbol id="i-aplicar" viewBox="0 0 24 24">
+        <path d="M3 4h18L12 21z" fill="currentColor"/>
+      </symbol>
+      <pattern id="p-modelo" width="6" height="6" patternUnits="userSpaceOnUse">
+        <rect width="6" height="6" fill="#1F3A5F"/>
+      </pattern>
+      <pattern id="p-gfs" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="#FFFFFF"/>
+        <rect width="3" height="6" fill="#5A6068"/>
+      </pattern>
+      <pattern id="p-altura" width="5" height="5" patternUnits="userSpaceOnUse">
+        <rect width="5" height="5" fill="#FBE9DA"/>
+        <circle cx="2.5" cy="2.5" r="1.7" fill="#B54708"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <a class="saltar" href="#semaforo">Saltar al semáforo de caseríos</a>
+
+  <header class="encabezado">
+    <div class="encabezado__interior">
+      <div class="encabezado__titular">
+        <p class="encabezado__lugar">Callejón de Huaylas y Pamparomás · Áncash</p>
+        <h1>Rancha al día</h1>
+        <p class="encabezado__bajada">Riesgo de rancha de la papa (tizón tardío) en <span id="bajada-n">los caseríos</span>, <span id="bajada-dias">para el día en curso y los 6 siguientes</span>.</p>
+      </div>
+      <dl class="ficha" id="ficha" aria-label="Datos de la corrida">
+        <div><dt>Corrida del GFS</dt><dd id="ficha-corrida">Cargando…</dd></div>
+        <div><dt>Generado</dt><dd id="ficha-generado">Cargando…</dd></div>
+        <div><dt>Índice</dt><dd id="ficha-indice">Índice de rancha del CIP</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <nav class="navbar" aria-label="Secciones de la página">
+    <ul>
+      <li><a href="#semaforo">Semáforo</a></li>
+      <li><a href="#caserio">Caserío</a></li>
+      <li><a href="#mapa">Mapa</a></li>
+      <li><a href="#limites">Límites</a></li>
+    </ul>
+  </nav>
+
+  <div class="avisos" id="avisos">
+    <p class="aviso aviso--limite" role="note"><svg class="aviso__icono" aria-hidden="true"><use href="#i-revise"/></svg><span>Este producto no pronostica granizo. Para el granizo, siga los avisos del <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" target="_blank" rel="noopener noreferrer">SENAMHI</a>.</span></p>
+    <p class="aviso aviso--ejemplo" id="aviso-ejemplo" role="note" hidden><svg class="aviso__icono" aria-hidden="true"><use href="#i-atento"/></svg><span><strong>Datos de ejemplo.</strong> Lo que ve es una muestra con cifras inventadas (<code>data/rancha_demo.json</code>) para probar la página, porque no se cargó el pronóstico de hoy. No lo use para decidir.</span></p>
+    <div id="avisos-datos"></div>
+  </div>
+
+  <main id="contenido">
+    <div class="disposicion">
+
+      <section class="semaforo" id="semaforo" aria-labelledby="t-semaforo">
+        <div class="seccion-cabeza">
+          <h2 id="t-semaforo">Semáforo de caseríos</h2>
+          <p class="rotulo-indice">Índice de condiciones favorables para la rancha, no pronóstico de brotes.</p>
+        </div>
+        <p class="ayuda">Ordenado de mayor a menor riesgo. BU son las <abbr title="blight units en inglés">unidades de tizón</abbr> que suma el índice del CIP cada día. Toque un caserío para ver su detalle.</p>
+        <div class="resumen" id="resumen" aria-live="polite"></div>
+        <ol class="lista" id="lista" aria-label="Caseríos ordenados por riesgo">
+          <li class="esqueleto" aria-hidden="true"></li>
+          <li class="esqueleto" aria-hidden="true"></li>
+          <li class="esqueleto" aria-hidden="true"></li>
+          <li class="esqueleto" aria-hidden="true"></li>
+        </ol>
+        <p class="leyenda-lista" id="leyenda-lista"></p>
+      </section>
+
+      <div class="derecha">
+        <section class="detalle" id="caserio" aria-labelledby="t-caserio" tabindex="-1">
+          <div id="detalle">
+            <div class="esqueleto esqueleto--detalle" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="mapa" id="mapa" aria-labelledby="t-mapa">
+          <div class="seccion-cabeza">
+            <h2 id="t-mapa">Mapa de 3 km</h2>
+            <p class="rotulo-indice">Cuadros de 3 km con las BU del día. El modelo imita la simulación WRF de 3 km, no mide el campo.</p>
+          </div>
+          <div class="mapa__controles">
+            <div class="dias" id="dias" role="group" aria-label="Día del mapa"></div>
+            <button class="interruptor" id="interruptor-gfs" type="button" aria-pressed="false">
+              <span class="interruptor__pista" aria-hidden="true"><span class="interruptor__perilla"></span></span>
+              <span class="interruptor__texto" id="interruptor-texto">Ver con GFS de 27 km</span>
+            </button>
+          </div>
+          <p class="mapa__estado" id="mapa-estado" aria-live="polite"></p>
+          <div class="mapa__lienzo" id="mapa-lienzo" role="region" aria-label="Mapa interactivo con los caseríos y los cuadros de 3 km"></div>
+          <div class="leyenda-mapa" id="leyenda-mapa" aria-label="Leyenda de BU del día"></div>
+          <p class="mapa__celda" id="mapa-celda" aria-live="polite">Toque el mapa para leer las BU de un cuadro de 3 km.</p>
+          <p class="mapa__nota">Cada día va de la 1:00 p. m. a las 12:59 p. m. del día siguiente, en hora de Perú (día del índice del CIP). La hora de las 7 p. m. del modelo está suavizada.</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="limites" id="limites" aria-labelledby="t-limites">
+      <h2 id="t-limites">Lo que debe saber antes de decidir</h2>
+      <div class="limites__cuerpo">
+        <ul class="limites__lista">
+          <li><strong>Dosis y marcas.</strong> Esta página no da dosis ni marcas de productos. Siga la etiqueta del producto y consulte al <a href="https://www.gob.pe/senasa" target="_blank" rel="noopener noreferrer">SENASA</a>.</li>
+          <li><strong>El modelo nunca apaga un aviso del GFS.</strong> Si el GFS tal cual llega a 30 BU, el caserío queda en «Revise» aunque el modelo no llegue. El aporte del modelo es marcar avisos que el GFS no ve y ordenar los caseríos.</li>
+          <li><strong>Condiciones favorables, no brotes.</strong> El índice mide condiciones de humedad y temperatura que favorecen la rancha. No confirma que haya rancha en su parcela.</li>
+          <li><strong>El modelo imita al WRF.</strong> Aprende la simulación WRF de 3 km a partir del GFS. No mide el campo, y el WRF tampoco es la realidad.</li>
+          <li><strong>Lluvia.</strong> La lluvia que se muestra es la del GFS de 27 km. El modelo no la reduce a 3 km.</li>
+          <li><strong>La hora de las 7 p. m. está suavizada.</strong> El WRF se reinicia a esa hora y la temperatura cae de 6 a 8 °C por ese reinicio. El producto la reemplaza por el promedio de las 6 p. m. y las 8 p. m.</li>
+        </ul>
+        <div class="limites__niveles">
+          <h3>Cómo se asigna cada nivel</h3>
+          <ul class="niveles" id="niveles"></ul>
+          <p class="nota-umbral" id="nota-umbral"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="pie__interior">
+      <div class="pie__bloque">
+        <h2>Modelo</h2>
+        <p>Modelo <strong>sub_i00</strong>, uno de los 2 envíos finales de Kaggle de la Hackathon IA PUCP 2026. Convierte el GFS de 27 km en mapas de 3 km de humedad relativa, temperatura y viento.</p>
+      </div>
+      <div class="pie__bloque">
+        <h2>Fuentes</h2>
+        <ul>
+          <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>, pronóstico GFS.</li>
+          <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, mapa base y coordenadas de los caseríos.</li>
+          <li>Índice de rancha del Centro Internacional de la Papa (CIP).</li>
+          <li>Fry (1983), tabla de unidades de tizón.</li>
+        </ul>
+      </div>
+      <div class="pie__bloque">
+        <h2>Equipo</h2>
+        <p>AmanecerEterno, Universidad de Lima. Agradecemos al IA LAB de la Universidad de Lima por el cómputo.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

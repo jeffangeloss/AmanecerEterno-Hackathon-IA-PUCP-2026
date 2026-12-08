@@ -1,0 +1,200 @@
+[
+ {
+  "id": "huaraz",
+  "nombre": "Huaraz",
+  "lat": -9.5333,
+  "lon": -77.5333,
+  "altitud_m": 3052,
+  "fila": 28,
+  "col": 18,
+  "dz_m": -810,
+  "fuente": "Wikipedia, cuadro de información del distrito, consultado el 27-nov-2026; capital distrital, altitud referencial (distrito)"
+ },
+ {
+  "id": "olleros",
+  "nombre": "Olleros",
+  "lat": -9.66697,
+  "lon": -77.46587,
+  "altitud_m": 3336,
+  "fila": 23,
+  "col": 20,
+  "dz_m": -596,
+  "fuente": "Wikipedia, cuadro de información del distrito, consultado el 27-nov-2026; capital distrital, altitud referencial (distrito)"
+ },
+ {
+  "id": "recuay",
+  "nombre": "Recuay",
+  "lat": -9.7169,
+  "lon": -77.4669,
+  "altitud_m": 3394,
+  "fila": 21,
+  "col": 21,
+  "dz_m": -600,
+  "fuente": "Wikipedia, cuadro de información del distrito, consultado el 27-nov-2026; capital distrital, altitud referencial (distrito)"
+ },
+ {
+  "id": "catac",
+  "nombre": "Cátac",
+  "lat": -9.8,
+  "lon": -77.4369,
+  "altitud_m": 3566,
+  "fila": 18,
+  "col": 22,
+  "dz_m": -601,
+  "fuente": "Wikipedia, cuadro de información del distrito (media distrital), consultado el 27-nov-2026; altitud referencial"
+ },
+ {
+  "id": "ticapampa",
+  "nombre": "Ticapampa",
+  "lat": -9.75851,
+  "lon": -77.44376,
+  "altitud_m": 3465,
+  "fila": 20,
+  "col": 21,
+  "dz_m": -564,
+  "fuente": "Wikipedia, cuadro de información del distrito, consultado el 27-nov-2026; capital distrital, altitud referencial (distrito)"
+ },
+ {
+  "id": "chavin",
+  "nombre": "Chavín",
+  "lat": -9.58865,
+  "lon": -77.17719,
+  "altitud_m": 3137,
+  "fila": 26,
+  "col": 32,
+  "dz_m": -1030,
+  "fuente": "Wikipedia, cuadro de información del distrito (media distrital), consultado el 27-nov-2026; altitud referencial; Chavín de Huántar"
+ },
+ {
+  "id": "marcara",
+  "nombre": "Marcará",
+  "lat": -9.32261,
+  "lon": -77.60441,
+  "altitud_m": 2757,
+  "fila": 36,
+  "col": 15,
+  "dz_m": -1175,
+  "fuente": "Wikipedia, cuadro de información del distrito, consultado el 27-nov-2026; capital distrital, altitud referencial (distrito)"
+ },
+ {
+  "id": "yungay",
+  "nombre": "Yungay",
+  "lat": -9.1393,
+  "lon": -77.7455,
+  "altitud_m": 2458,
+  "fila": 42,
+  "col": 10,
+  "dz_m": -1231,
+  "fuente": "Wikipedia, cuadro de información del distrito, consultado el 27-nov-2026; capital distrital, altitud referencial (distrito)"
+ },
+ {
+  "id": "pisha",
+  "nombre": "Pisha",
+  "lat": -9.222187,
+  "lon": -77.924631,
+  "altitud_m": 3543,
+  "fila": 39,
+  "col": 3,
+  "dz_m": 39,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Pamparomás"
+ },
+ {
+  "id": "huascar",
+  "nombre": "Huáscar",
+  "lat": -9.1923691,
+  "lon": -77.9812479,
+  "altitud_m": 3447,
+  "fila": 41,
+  "col": 2,
+  "dz_m": -222,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Pamparomás"
+ },
+ {
+  "id": "nununga",
+  "nombre": "Nununga",
+  "lat": -9.2267051,
+  "lon": -77.9028929,
+  "altitud_m": 3758,
+  "fila": 39,
+  "col": 4,
+  "dz_m": 248,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Pamparomás"
+ },
+ {
+  "id": "antaraca",
+  "nombre": "Antaracá",
+  "lat": -9.2190076,
+  "lon": -77.9120102,
+  "altitud_m": 3554,
+  "fila": 39,
+  "col": 3,
+  "dz_m": 39,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Pamparomás"
+ },
+ {
+  "id": "ocshapampa",
+  "nombre": "Ocshapampa",
+  "lat": -9.2201763,
+  "lon": -77.9046444,
+  "altitud_m": 3627,
+  "fila": 39,
+  "col": 4,
+  "dz_m": 248,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Pamparomás"
+ },
+ {
+  "id": "huarac_huran",
+  "nombre": "Huarac Hurán",
+  "lat": -9.2374559,
+  "lon": -77.969082,
+  "altitud_m": 3581,
+  "fila": 39,
+  "col": 3,
+  "dz_m": 39,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Pamparomás"
+ },
+ {
+  "id": "carachuco",
+  "nombre": "Carachuco",
+  "lat": -9.1907381,
+  "lon": -77.9977566,
+  "altitud_m": 2899,
+  "fila": 39,
+  "col": 1,
+  "dz_m": -491,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Pamparomás"
+ },
+ {
+  "id": "vicos",
+  "nombre": "Vicos",
+  "lat": -9.3284958,
+  "lon": -77.5533058,
+  "altitud_m": 3007,
+  "fila": 35,
+  "col": 17,
+  "dz_m": -936,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Marcará"
+ },
+ {
+  "id": "huayllabamba",
+  "nombre": "Huayllabamba",
+  "lat": -8.5345307,
+  "lon": -77.5670096,
+  "altitud_m": 3309,
+  "fila": 63,
+  "col": 17,
+  "dz_m": -304,
+  "fuente": "OpenStreetMap (Nominatim), 5-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Sihuas, capital distrital como referencia"
+ },
+ {
+  "id": "collahuasi",
+  "nombre": "Collahuasi",
+  "lat": -9.6712367,
+  "lon": -77.4860778,
+  "altitud_m": 3436,
+  "fila": 23,
+  "col": 20,
+  "dz_m": -596,
+  "fuente": "OpenStreetMap (Nominatim), 8-dic-2026; altitud del DEM Copernicus de 90 m vía la API de elevación de Open-Meteo, no oficial; Recuay"
+ }
+]
