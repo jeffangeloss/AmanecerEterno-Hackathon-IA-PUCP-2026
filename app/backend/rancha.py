@@ -190,7 +190,7 @@ def armar_documento(P, G, tt, caserios, wrf_lats, wrf_lons, lluvia, ahora_utc, g
             'orden_bu_modelo': rango[k],
             'manana_sugerida': manana, 'manana_motivo': motivo,
             'horas': horas,
-            'parte_texto': RI.parte_texto(c['nombre'], cl['nivel'], total_m[k], fecha_cruce, manana, motivo, total_g[k]),
+            'parte_texto': RI.parte_texto(c['nombre'], cl['nivel'], total_m[k], fecha_cruce, manana, motivo, total_g[k], nd),
             'audio': None,
         })
 
@@ -206,8 +206,8 @@ def armar_documento(P, G, tt, caserios, wrf_lats, wrf_lons, lluvia, ahora_utc, g
         'lluvia_rotulo': LLUVIA_ROTULO,
         'niveles': RI.NIVELES,
         'avisos': avisos + ([] if nd >= RI.MIN_DIAS_ENTRE_APLICACIONES else [
-            'con %d días (menos de %d) no cabe la regla de días entre aplicaciones: un acumulado de %d BU o más cuenta como cruce' % (
-                nd, RI.MIN_DIAS_ENTRE_APLICACIONES, RI.UMBRAL_BU)]),
+            'con %d días (menos de %d) el índice suma como máximo 7·%d BU y no puede llegar a %d; los niveles Proteja y Revise no se activan' % (
+                nd, RI.MIN_DIAS_ENTRE_APLICACIONES, nd, RI.UMBRAL_BU)]),
     }
     assert tuple(meta) == RI.CLAVES_META, tuple(meta)
     return {

@@ -126,6 +126,10 @@
   const porId = (id) => estado.datos.caserios.find((c) => c.id === id);
 
   // ---------- Encabezado, avisos, resumen ----------
+  function textoBajada(nd) {
+    if (estado.enCurso) return nd === 1 ? 'para el día en curso' : nd === 2 ? 'para el día en curso y el siguiente' : `para el día en curso y los ${nd - 1} siguientes`;
+    return nd === 1 ? 'para el próximo día' : `para los próximos ${nd} días`;
+  }
   function pintarCabecera() {
     const m = estado.datos.meta || {};
     $('#ficha-corrida').textContent = desdeUTC(m.gfs_corrida_utc);
@@ -133,7 +137,7 @@
     $('#ficha-indice').textContent = `Índice de rancha del CIP, ${CULTIVAR[m.cultivar] || 'cultivar ' + (m.cultivar || 's/d')}`;
     const nd = estado.datos.dias.length;
     $('#bajada-n').textContent = `${estado.datos.caserios.length} caseríos`;
-    $('#bajada-dias').textContent = estado.enCurso ? `para el día en curso y los ${nd - 1} siguientes` : `para los próximos ${nd} días`;
+    $('#bajada-dias').textContent = textoBajada(nd);
     $('#aviso-ejemplo').hidden = !(estado.demo || m.ejemplo === true);
     const avisos = (m.avisos || []).map((a) => (typeof a === 'string' ? a : (a && (a.texto || a.mensaje)) || '')).filter(Boolean);
     $('#avisos-datos').innerHTML = avisos.map((t) => `<p class="aviso aviso--limite" role="note"><svg class="aviso__icono" aria-hidden="true"><use href="#i-revise"/></svg><span>${esc(t)}</span></p>`).join('');
@@ -235,7 +239,7 @@
     });
     s += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(85)}" y2="${y(85)}" stroke="#B42318" stroke-width="2" stroke-dasharray="6 4"/><text x="${m.l - 6}" y="${y(85) + 4}" text-anchor="end" style="fill:#B42318;font-weight:700">85</text>`;
     s += rotulosDias(m, iw, h - 6, hs, selDia);
-    return { hum, svg: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Humedad relativa por hora de ${esc(nombre)} en 7 días; ${hum} horas con 85 % o más"><title>Humedad relativa por hora</title>${s}</svg>` };
+    return { hum, svg: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Humedad relativa por hora de ${esc(nombre)} en ${estado.datos.dias.length} ${estado.datos.dias.length === 1 ? 'día' : 'días'}; ${hum} horas con 85 % o más"><title>Humedad relativa por hora</title>${s}</svg>` };
   }
   function graficaTemperatura(hs, w, selDia, nombre) {
     const v = hs.filter((x) => x.t != null).map((x) => x.t); if (!v.length) return '';
@@ -291,7 +295,7 @@
         <a class="solo-movil" href="#semaforo" style="color:inherit">← Volver al semáforo</a>
         <h2 id="t-caserio">${esc(c.nombre)}</h2>
         <p class="sub">${num(c.altitud_m)}\u00A0m de altitud</p>
-        ${mismoCuadro(c) ? `<p class="sub detalle__cuadro">${esc(mismoCuadro(c))}: las cifras son las mismas.</p>` : ''}
+        ${mismoCuadro(c) ? `<p class="sub detalle__cuadro">${esc(mismoCuadro(c))}${estado.demo ? '' : ': las cifras son las mismas'}.</p>` : ''}
         <p class="detalle__mensaje">${icono(n)}<span>${esc(mensajeDe(c))}</span></p>
       </header>
       <div class="detalle__cuerpo">
@@ -382,7 +386,7 @@
   function pintarControlesMapa() {
     const hoy = hoyPeru();
     $('#dias').innerHTML = estado.datos.dias.map((d, k) => {
-      const p = partesFecha(d), sem = (k === 0 && estado.enCurso) ? 'en curso' : (d === hoy ? 'hoy' : SEM_CORTO[diaSemana(d)]);
+      const p = partesFecha(d), sem = (k === 0 && estado.enCurso) ? 'en curso' : (d === hoy && !estado.enCurso ? 'hoy' : SEM_CORTO[diaSemana(d)]);
       return `<button class="dia" type="button" data-dia="${k}" aria-pressed="${k === estado.dia}" aria-label="${esc(rotuloDia(d, true))}"><span class="dia__sem">${sem}</span><span class="dia__fecha">${p.d} ${MES[p.m - 1]}</span></button>`;
     }).join('');
     $('#leyenda-mapa').innerHTML = '<span style="background:#fff;border-right:1px solid #CFC8B8">BU del día</span>' +

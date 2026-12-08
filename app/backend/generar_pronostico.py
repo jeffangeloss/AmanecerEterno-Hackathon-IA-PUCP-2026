@@ -7,7 +7,7 @@ Uso (desde la raíz del repo):
 Pasos: descarga GFS con 6 h de pasado y `horas` + 6 h de futuro (el MOS usa t-6..t+6 de cada hora de salida),
 corre amanecer.final.Pronosticador con los valores por defecto de `predecir` (envío 6 + ajuste por hora I00, el mismo de Kaggle)
 y conserva solo las `horas` horas futuras (desde la hora UTC actual).
-Reusa app/backend/gfs_cache_p6.npz si tiene menos de 1 hora (no repite descargas).
+Reusa app/backend/gfs_cache_p6.npz solo si tiene menos de 1 hora y cubre `horas` + 6 (si no, vuelve a bajar).
 Formato: filas 0 = sur, columnas 0 = oeste; cada variable es [hora][fila][col]. No incluye el DEM de la
 competencia (no es redistribuible): el mapa solo necesita la grilla lats/lons y las predicciones.
 """

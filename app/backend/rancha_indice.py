@@ -373,9 +373,15 @@ def fecha_texto(f):
 CIERRE = 'Para elegir el producto y la forma de aplicarlo, siga la etiqueta del producto y consulte al SENASA.'
 
 
-def parte_texto(nombre, nivel, bu_modelo=0, fecha_cruce=None, manana=None, motivo=None, bu_gfs=None):
+def _unidades(n):
+    return '%d unidad de tizón (BU)' % n if n == 1 else '%d unidades de tizón (BU)' % n
+
+
+def parte_texto(nombre, nivel, bu_modelo=0, fecha_cruce=None, manana=None, motivo=None, bu_gfs=None, n_dias=7):
     """Texto llano para el botón de WhatsApp. Sin dosis ni marcas: remite a la etiqueta del producto y al SENASA.
-    bu_gfs: BU del GFS tal cual; si llega a 20 o más, «atento» y «bajo» nombran las dos cifras (no dicen «lejos de las 30»)."""
+    bu_gfs: BU del GFS tal cual; si llega a 20 o más, «atento» y «bajo» nombran las dos cifras (no dicen «lejos de las 30»).
+    n_dias: días del pronóstico; con menos de 7 el texto no dice «la semana»."""
+    suma = 'La semana suma %s' if n_dias >= 7 else 'En estos %d días el modelo suma %%s' % n_dias
     gfs_cerca = bu_gfs is not None and int(bu_gfs) >= UMBRAL_ATENTO_BU
     if nivel == 'proteja':
         txt = ('Rancha al día, %s: proteja el cultivo. El pronóstico trae noches y mañanas húmedas que favorecen la rancha, y se llegaría a las '
@@ -391,16 +397,16 @@ def parte_texto(nombre, nivel, bu_modelo=0, fecha_cruce=None, manana=None, motiv
                'el modelo de 3 km no lo confirma. Recorra el cultivo y, si ve manchas en las hojas, consulte al SENASA y siga la etiqueta del producto.' % nombre)
     elif nivel == 'atento':
         if gfs_cerca:
-            cifras = 'El modelo suma %d unidades de tizón (BU), bajo las 30 que piden proteger; el GFS de 27 km suma %d.' % (int(bu_modelo), int(bu_gfs))
+            cifras = 'El modelo suma %s, bajo las 30 que piden proteger; el GFS de 27 km suma %d.' % (_unidades(int(bu_modelo)), int(bu_gfs))
         else:
-            cifras = 'La semana suma %d unidades de tizón (BU), todavía bajo las 30 que piden proteger.' % int(bu_modelo)
+            cifras = (suma % _unidades(int(bu_modelo))) + ', todavía bajo las 30 que piden proteger.'
         txt = ('Rancha al día, %s: esté atento al cultivo. %s Vuelva a mirar este aviso mañana. '
                'Para cualquier aplicación, siga la etiqueta del producto y consulte al SENASA.' % (nombre, cifras))
     else:
         if gfs_cerca:
-            cifras = 'El modelo suma %d unidades de tizón (BU), bajo las 30 que piden proteger; el GFS de 27 km suma %d.' % (int(bu_modelo), int(bu_gfs))
+            cifras = 'El modelo suma %s, bajo las 30 que piden proteger; el GFS de 27 km suma %d.' % (_unidades(int(bu_modelo)), int(bu_gfs))
         else:
-            cifras = 'La semana suma %d unidades de tizón (BU), lejos de las 30 que piden proteger.' % int(bu_modelo)
+            cifras = (suma % _unidades(int(bu_modelo))) + ', lejos de las 30 que piden proteger.'
         txt = ('Rancha al día, %s: riesgo bajo por ahora. %s Ante cualquier duda, siga la etiqueta del producto y consulte al SENASA.' % (nombre, cifras))
     return txt + ' Es un aviso del pronóstico: no reemplaza la visita al campo.'
 

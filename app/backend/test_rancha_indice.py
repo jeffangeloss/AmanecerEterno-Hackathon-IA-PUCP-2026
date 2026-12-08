@@ -323,6 +323,16 @@ class ParteTexto(unittest.TestCase):
         self.assertIn('lejos de las 30', RI.parte_texto('Huáscar', 'bajo', bu_modelo=5, bu_gfs=12))
         self.assertIn('lejos de las 30', RI.parte_texto('Huáscar', 'bajo', bu_modelo=5))
 
+    def test_una_unidad_en_singular_y_sin_decir_semana_con_pocos_dias(self):
+        t = RI.parte_texto('Huáscar', 'bajo', bu_modelo=1)
+        self.assertIn('La semana suma 1 unidad de tizón (BU), lejos', t)
+        self.assertNotIn('1 unidades', t)
+        t = RI.parte_texto('Huáscar', 'atento', bu_modelo=1, n_dias=3)
+        self.assertIn('En estos 3 días el modelo suma 1 unidad de tizón (BU), todavía', t)
+        self.assertNotIn('semana', t)
+        self.assertIn('suma 2 unidades de tizón (BU)', RI.parte_texto('Huáscar', 'bajo', bu_modelo=2, n_dias=2))
+        self.assertIn('El modelo suma 1 unidad de tizón (BU), bajo', RI.parte_texto('Huáscar', 'bajo', bu_modelo=1, bu_gfs=28))
+
     def test_fecha_en_castellano(self):
         self.assertEqual(RI.fecha_texto('2026-12-11'), 'viernes 11 de diciembre')
 
@@ -400,7 +410,7 @@ class DocumentoSintetico(unittest.TestCase):
             self.assertIn('SENASA', x['parte_texto'])
 
 
-    def test_cuatro_dias_cruzan_y_avisan(self):
+    def test_cuatro_dias_no_llegan_a_proteja_y_avisan_que_el_tope_es_7_por_dias(self):
         import rancha as RA
         s0 = datetime(2026, 12, 8, 18)
         tt = RA.horas_de(s0, 96)
@@ -420,7 +430,8 @@ class DocumentoSintetico(unittest.TestCase):
         self.assertEqual((a['nivel'], a['lo_marca']), ('atento', 'ninguno'))      # 4 días de 6 BU = 24 BU
         self.assertEqual((c['nivel'], c['lo_marca']), ('bajo', 'ninguno'))
         self.assertIn('el GFS de 27 km suma 24.', c['parte_texto'])
-        self.assertTrue(any('menos de 5' in v for v in doc['meta']['avisos']), doc['meta']['avisos'])
+        self.assertTrue(any('menos de 5' in v and '7·4 BU' in v and 'no puede llegar a 30' in v and 'Proteja y Revise' in v
+                            for v in doc['meta']['avisos']), doc['meta']['avisos'])
         self.assertEqual(tuple(doc['meta']), RI.CLAVES_META)
 
 
@@ -450,6 +461,25 @@ class CacheDelGfs(unittest.TestCase):
         self.assertEqual(llamadas, [1.0, 0.0])
         self.assertEqual(RA.dias_completos(times, s0, 7), 7)
         self.assertGreaterEqual(times[-1], (s0 + timedelta(hours=24 * 7 + 5)).strftime('%Y%m%d%H'))
+
+    def test_cache_con_7_dias_completos_pero_sin_las_6_h_finales_se_vuelve_a_bajar(self):
+        import rancha as RA
+        s0 = datetime(2026, 12, 8, 18)
+        llamadas = []
+
+        def falso(forecast_hours, past_hours, cache_path, cache_max_age_h):
+            llamadas.append(cache_max_age_h)
+            n = 6 + 24 * 7 if cache_max_age_h > 0 else 6 + 24 * 7 + 6      # la caché termina en s0 + 167 h
+            tt = RA.horas_de(s0 - timedelta(hours=6), n)
+            return np.zeros((n, 17, 13, 4), np.float32), np.array(tt)
+        original = RA.get_gfs_forecast
+        RA.get_gfs_forecast = falso
+        try:
+            X, times, past, fh = RA.bajar_gfs(s0, 7, datetime(2026, 12, 8, 20))
+        finally:
+            RA.get_gfs_forecast = original
+        self.assertEqual(llamadas, [1.0, 0.0])
+        self.assertEqual(times[-1], (s0 + timedelta(hours=24 * 7 + 5)).strftime('%Y%m%d%H'))
 
 
 if __name__ == '__main__':
