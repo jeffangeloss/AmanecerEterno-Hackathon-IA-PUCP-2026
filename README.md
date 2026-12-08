@@ -71,7 +71,11 @@ El producto usa el mismo modelo del envío final `sub_i00` de Kaggle, cargado de
 | Validación local (16 a 30 de junio de 2024, métrica oficial) | 0,50550 |
 | Segundo envío final | `sub_s19t45_00utc_T12`, 0,51291 |
 
-El notebook `train/submission_notebook.ipynb` reconstruye los dos envíos finales con la data oficial de Kaggle. Su modo rápido carga los pesos del Release y su modo completo reentrena desde cero.
+El notebook `train/submission_notebook.ipynb` reconstruye los dos envíos finales con la data oficial de Kaggle. Por defecto corre el modo completo, que reentrena desde cero y tarda horas en una RTX 3080. Con `AMANECER_MODO=pesos` carga los pesos del Release y termina en minutos:
+
+```bash
+AMANECER_MODO=pesos jupyter nbconvert --to notebook --execute train/submission_notebook.ipynb --ExecutePreprocessor.timeout=-1
+```
 
 ## Pesos
 

@@ -33,7 +33,7 @@ Un aviso de rancha por localidad que usa la humedad y la temperatura de 3 km en 
 
 ## 4. ¿Por qué tu producto es diferente a algo usual?
 
-Una app de clima entrega números de humedad y temperatura; Rancha al día entrega una acción. Convierte las horas húmedas en unidades de tizón con el índice del Centro Internacional de la Papa para variedades susceptibles (tabla de Fry et al., 1983, en la versión de UC IPM, con 85 % de humedad, 30 unidades y 5 días entre aplicaciones, el mínimo de UC IPM; el código del CIP usa 7) y lleva la cuenta por localidad desde la última aplicación.
+Las ideas de ejemplo del reto son alertas de helada para agricultores, viento y frío para andinistas y reportes de riesgo por distrito. Rancha al día lleva el mismo modelo a otra decisión, la de proteger la papa contra la rancha. Una app de clima entrega números de humedad y temperatura; Rancha al día entrega una acción. Convierte las horas húmedas en unidades de tizón con el índice del Centro Internacional de la Papa para variedades susceptibles (tabla de Fry et al., 1983, en la versión de UC IPM, con 85 % de humedad, 30 unidades y 5 días entre aplicaciones, el mínimo de UC IPM; el código del CIP usa 7) y lleva la cuenta por localidad desde la última aplicación.
 
 El producto tiene además un piso de seguridad. Si el GFS tal cual llega al umbral y el modelo no, el nivel es «Revise» y no «Bajo», así que el modelo puede subir o precisar un aviso pero nunca apagarlo. La mañana sugerida para aplicar es la primera de 6 a 10 a. m. sin lluvia del GFS de 1 mm o más y con viento del modelo menor de 4 m/s, y el parte de texto se comparte por WhatsApp con un botón.
 
@@ -56,7 +56,7 @@ Sin el modelo, el producto solo tendría el GFS de 27 km y los niveles «Proteja
 - La lluvia sale del GFS de 27 km, y el viento es la variable más débil del modelo.
 - El GFS en vivo de Open-Meteo no es idéntico al de la competencia, sobre todo a plazos largos.
 
-Los próximos pasos son validar los niveles con la agencia agraria y el SENASA, programar el lote para que corra solo con cada corrida del GFS, enviar el parte por WhatsApp o SMS y en audio en quechua, y registrar las aplicaciones reales para reiniciar la cuenta de cada localidad.
+Para crecer, el mismo lote sirve a cualquier caserío papero dentro de la malla de 3 km con solo sumar sus coordenadas y su altitud, como se hizo con Collahuasi, y el parte puede llegar a la agencia agraria, al SENASA y a las cooperativas de productores. Los próximos pasos son validar los niveles con la agencia agraria y el SENASA, programar el lote para que corra solo con cada corrida del GFS, enviar el parte por WhatsApp o SMS y en audio en quechua, y registrar las aplicaciones reales para reiniciar la cuenta de cada localidad.
 
 ## Referencias
 
