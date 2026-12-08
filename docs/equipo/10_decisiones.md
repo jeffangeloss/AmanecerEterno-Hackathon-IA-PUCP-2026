@@ -2,7 +2,7 @@
 
 - Qué contiene: las decisiones del equipo con fecha y razón, y las lecciones, es decir, lo que no hay que repetir.
 - Cuándo leerlo: antes de reabrir una decisión, de proponer una idea ya descartada o de repetir un paso que ya falló.
-- Actualizado: 6-dic-2026
+- Actualizado: 8-dic-2026
 
 ## Términos y fuentes de este archivo
 
@@ -43,6 +43,7 @@
 - **6-dic, decisión. El repositorio oficial pasa a privado hasta el cierre.** El equipo sube ahí su trabajo desde el 6-dic y lo lee con las invitaciones del integrante dueño. Los pesos esperan a T02, `estaticos.npz` a T07 y `train/referencia_envio_final.zip`, con las predicciones del test, a T01. El martes 8-dic, después de marcar los envíos finales de Kaggle y con margen antes de las 23:59, el repositorio vuelve a público, porque las Bases piden un repositorio público (p. 4) y sin ese entregable no hay preselección. Así el código y el cuaderno quedan a la vista de otros equipos el menor tiempo posible antes del cierre (Bases, p. 6, regla 7c; Kaggle, sección 6b; `docs/equipo/01_reto_reglas_rubrica.md`). GitHub Pages no funciona en un repositorio privado con la cuenta gratuita, así que T23 va después de volverlo público.
 - **6-dic, pendiente. Qué GFS hace de piso en A.** Con el GFS tal cual salen 6 «Revise el cultivo en los próximos 3 días» y 1 «Proteja el cultivo»; con el GFS corregido por altura, solo Carachuco.
 - **6-dic, pendiente.** A o B, los umbrales de los 4 niveles y quién llama a la agencia agraria o al SENAMHI. Ver `docs/equipo/00_estado.md`.
+- **8-dic. Arreglos de la auditoría pensando en el cliente** (`work/producto/auditoria_web_2026-12-08.md`, fuera del repo). «Revise el cultivo en los próximos 3 días» pasa a «Revise su chacra esta semana», porque los 3 días no tenían fuente; el parte deja de decir «noches y mañanas húmedas», que contradecía al modelo; la página calcula el día en curso con el reloj y avisa si el dato tiene más de 24 h; los datos de ejemplo solo salen con `?demo`.
 
 ## Lo que no hay que repetir
 

@@ -21,12 +21,12 @@ Cada vez que el lote se ejecuta, Rancha al día toma la última corrida del GFS 
 
 | Nivel | Cuándo sale |
 |---|---|
-| Proteja | El modelo acumula 30 unidades de tizón (BU) o más desde la última aplicación |
+| Proteja | El modelo acumula 30 unidades de tizón (BU) o más en los días del pronóstico |
 | Revise | Solo el GFS tal cual llega a 30 BU; el modelo no lo confirma |
 | Atento | El modelo acumula de 20 a 29 BU |
 | Bajo | Menos de 20 BU |
 
-Las unidades de tizón salen del índice del Centro Internacional de la Papa para variedades susceptibles, con la tabla de Fry et al. (1983) en la versión de UC IPM, 85 % de humedad relativa y un mínimo de 5 días entre aplicaciones, el de UC IPM (el código del CIP usa 7). El nivel «Revise» funciona como piso de seguridad, porque el modelo nunca apaga un aviso que el GFS sí da.
+Las unidades de tizón salen del índice del Centro Internacional de la Papa para variedades susceptibles, con la tabla de Fry et al. (1983) en la versión de UC IPM, 85 % de humedad relativa y un mínimo de 5 días entre aplicaciones, el de UC IPM (el código del CIP usa 7). La cuenta empieza el primer día del pronóstico, supone que el cultivo se protegió el día anterior y vuelve a cero tras cada aplicación recomendada. El nivel «Revise» funciona como piso de seguridad, porque el modelo nunca apaga un aviso que el GFS sí da.
 
 Las localidades son Huaraz, Olleros, Collahuasi, Recuay, Cátac, Ticapampa, Chavín, Marcará, Yungay, Vicos, Huayllabamba y los caseríos de Pamparomás (Pisha, Huáscar, Nununga, Antaracá, Ocshapampa, Huarac Hurán y Carachuco).
 

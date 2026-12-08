@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#1F3A5F">
   <title>Rancha al día · riesgo de rancha de la papa por caserío</title>
   <meta name="description" content="Riesgo de rancha (tizón tardío) de la papa por caserío del Callejón de Huaylas y Pamparomás, Áncash, para el día en curso y los 6 siguientes.">
+  <meta property="og:title" content="Rancha al día · riesgo de rancha de la papa por caserío">
+  <meta property="og:description" content="Semáforo de 7 días para 18 caseríos paperos del Callejón de Huaylas, con un modelo de IA de 3 km. Hackathon IA PUCP 2026, equipo AmanecerEterno.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:url" content="https://jeffangeloss.github.io/AmanecerEterno-Hackathon-IA-PUCP-2026/app/frontend/public/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 2h8l6 6v8l-6 6H8l-6-6V8z' fill='%231F3A5F'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,11 +66,7 @@
         <h1>Rancha al día</h1>
         <p class="encabezado__bajada">Riesgo de rancha de la papa (tizón tardío) en <span id="bajada-n">los caseríos</span>, <span id="bajada-dias">para el día en curso y los 6 siguientes</span>.</p>
       </div>
-      <dl class="ficha" id="ficha" aria-label="Datos de la corrida">
-        <div><dt>Corrida del GFS</dt><dd id="ficha-corrida">Cargando…</dd></div>
-        <div><dt>Generado</dt><dd id="ficha-generado">Cargando…</dd></div>
-        <div><dt>Índice</dt><dd id="ficha-indice">Índice de rancha del CIP</dd></div>
-      </dl>
+      <p class="ficha" id="ficha-linea" aria-label="Datos del pronóstico">Cargando…</p>
     </div>
   </header>
 
@@ -80,7 +81,7 @@
 
   <div class="avisos" id="avisos">
     <p class="aviso aviso--limite" role="note"><svg class="aviso__icono" aria-hidden="true"><use href="#i-revise"/></svg><span>Este producto no pronostica granizo. Para el granizo, siga los avisos del <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" target="_blank" rel="noopener noreferrer">SENAMHI</a>.</span></p>
-    <p class="aviso aviso--ejemplo" id="aviso-ejemplo" role="note" hidden><svg class="aviso__icono" aria-hidden="true"><use href="#i-atento"/></svg><span><strong>Datos de ejemplo.</strong> Lo que ve es una muestra con cifras inventadas (<code>data/rancha_demo.json</code>) para probar la página, porque no se cargó el pronóstico de hoy. No lo use para decidir.</span></p>
+    <p class="aviso aviso--ejemplo" id="aviso-ejemplo" role="note" hidden><svg class="aviso__icono" aria-hidden="true"><use href="#i-atento"/></svg><span><strong>Datos de ejemplo.</strong> Lo que ve es una muestra con cifras inventadas (<code>data/rancha_demo.json</code>) para probar la página. No lo use para decidir.</span></p>
     <div id="avisos-datos"></div>
   </div>
 
@@ -92,15 +93,15 @@
           <h2 id="t-semaforo">Semáforo de caseríos</h2>
           <p class="rotulo-indice">Índice de condiciones favorables para la rancha, no pronóstico de brotes.</p>
         </div>
-        <p class="ayuda">Ordenado de mayor a menor riesgo. BU son las <abbr title="blight units en inglés">unidades de tizón</abbr> que suma el índice del CIP cada día. Toque un caserío para ver su detalle.</p>
         <div class="resumen" id="resumen" aria-live="polite"></div>
+        <p class="leyenda-lista" id="leyenda-lista"></p>
         <ol class="lista" id="lista" aria-label="Caseríos ordenados por riesgo">
           <li class="esqueleto" aria-hidden="true"></li>
           <li class="esqueleto" aria-hidden="true"></li>
           <li class="esqueleto" aria-hidden="true"></li>
           <li class="esqueleto" aria-hidden="true"></li>
         </ol>
-        <p class="leyenda-lista" id="leyenda-lista"></p>
+        <p class="ayuda ayuda--bu">Ordenado de mayor a menor riesgo. BU son las <abbr title="blight units en inglés">unidades de tizón</abbr> que suma cada día el índice del Centro Internacional de la Papa (CIP).</p>
       </section>
 
       <div class="derecha">
@@ -113,7 +114,7 @@
         <section class="mapa" id="mapa" aria-labelledby="t-mapa">
           <div class="seccion-cabeza">
             <h2 id="t-mapa">Mapa de 3 km</h2>
-            <p class="rotulo-indice">Cuadros de 3 km con las BU del día. El modelo imita la simulación WRF de 3 km, no mide el campo.</p>
+            <p class="rotulo-indice">Cuadros de 3 km con las BU del día. El modelo imita al WRF (la simulación del tiempo de 3 km con la que se entrenó el modelo) y no mide el campo.</p>
           </div>
           <div class="mapa__controles">
             <div class="dias" id="dias" role="group" aria-label="Día del mapa"></div>
@@ -124,6 +125,7 @@
           </div>
           <p class="mapa__estado" id="mapa-estado" aria-live="polite"></p>
           <div class="mapa__lienzo" id="mapa-lienzo" role="region" aria-label="Mapa interactivo con los caseríos y los cuadros de 3 km"></div>
+          <p class="mapa__nota" id="mapa-movil" hidden>Para moverse en el mapa, use dos dedos o los botones + y −.</p>
           <div class="leyenda-mapa" id="leyenda-mapa" aria-label="Leyenda de BU del día"></div>
           <p class="mapa__celda" id="mapa-celda" aria-live="polite">Toque el mapa para leer las BU de un cuadro de 3 km.</p>
           <p class="mapa__nota">Cada día va de la 1:00 p. m. a las 12:59 p. m. del día siguiente, en hora de Perú (día del índice del CIP). La hora de las 7 p. m. del modelo está suavizada.</p>
@@ -138,6 +140,9 @@
           <li><strong>Dosis y marcas.</strong> Esta página no da dosis ni marcas de productos. Siga la etiqueta del producto y consulte al <a href="https://www.gob.pe/senasa" target="_blank" rel="noopener noreferrer">SENASA</a>.</li>
           <li><strong>El modelo nunca apaga un aviso del GFS.</strong> Si el GFS tal cual llega a 30 BU, el caserío queda en «Revise» aunque el modelo no llegue. El aporte del modelo es marcar avisos que el GFS no ve y ordenar los caseríos.</li>
           <li><strong>Condiciones favorables, no brotes.</strong> El índice mide condiciones de humedad y temperatura que favorecen la rancha. No confirma que haya rancha en su parcela.</li>
+          <li><strong>Variedades susceptibles.</strong> El cálculo es para variedades susceptibles (30 unidades de tizón). Con variedades más resistentes, el umbral es mayor.</li>
+          <li><strong>Desde cuándo cuenta.</strong> La cuenta empieza el <span id="cuenta-inicio">primer día del pronóstico</span> y supone que el cultivo se protegió el día anterior. Si no protegió en los últimos días, su riesgo puede ser mayor que el que muestra la página.</li>
+          <li><strong>Piso de seguridad.</strong> El piso de seguridad usa el GFS tal cual, el pronóstico de origen sin ningún ajuste nuestro, para que el modelo nunca apague un aviso de ese pronóstico. El GFS corregido por altura (−6,5 °C por km de diferencia de altura) es una corrección simple que se muestra solo para comparar.</li>
           <li><strong>El modelo imita al WRF.</strong> Aprende la simulación WRF de 3 km a partir del GFS. No mide el campo, y el WRF tampoco es la realidad.</li>
           <li><strong>Lluvia.</strong> La lluvia que se muestra es la del GFS de 27 km. El modelo no la reduce a 3 km.</li>
           <li><strong>La hora de las 7 p. m. está suavizada.</strong> El WRF se reinicia a esa hora y la temperatura cae de 6 a 8 °C por ese reinicio. El producto la reemplaza por el promedio de las 6 p. m. y las 8 p. m.</li>
@@ -162,7 +167,7 @@
         <ul>
           <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>, pronóstico GFS.</li>
           <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, mapa base y coordenadas de los caseríos.</li>
-          <li>Índice de rancha del Centro Internacional de la Papa (CIP).</li>
+          <li>Índice de rancha del CIP.</li>
           <li>Fry (1983), tabla de unidades de tizón.</li>
         </ul>
       </div>

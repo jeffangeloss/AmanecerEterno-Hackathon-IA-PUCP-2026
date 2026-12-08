@@ -1,4 +1,4 @@
-/* Rancha al día. Página estática: lee data/rancha.json y, si falla, data/rancha_demo.json.
+/* Rancha al día. Página estática: lee data/rancha.json (el ejemplo data/rancha_demo.json solo con ?demo).
    Sin compilación. Leaflet llega por CDN. Todas las horas se muestran en hora de Perú. */
 (() => {
   'use strict';
@@ -8,7 +8,7 @@
   const ETIQUETA = { proteja: 'Proteja', revise: 'Revise', atento: 'Atento', bajo: 'Bajo' };
   const NIVEL_DEF = {
     proteja: { mensaje: 'Proteja el cultivo', regla: 'el modelo acumula 30 BU o más, con o sin el GFS' },
-    revise: { mensaje: 'Revise el cultivo en los próximos 3 días', regla: 'solo el GFS tal cual acumula 30 BU o más' },
+    revise: { mensaje: 'Revise su chacra esta semana', regla: 'solo el GFS tal cual acumula 30 BU o más' },
     atento: { mensaje: 'Esté atento al cultivo', regla: 'el modelo acumula de 20 a 29 BU (umbral 20 propio del equipo)' },
     bajo: { mensaje: 'Riesgo bajo por ahora', regla: 'el modelo acumula menos de 20 BU' }
   };
@@ -24,9 +24,11 @@
     solo_gfs: 'Lo marca solo el GFS tal cual. El modelo no llega a 30 BU, pero nunca apaga un aviso del GFS.',
     ninguno: 'Ni el modelo ni el GFS tal cual llegan a 30 BU.'
   };
+  const ZINDEX = { proteja: 3000, revise: 2000, atento: 1000, bajo: 0 };
+  const MOVIL = (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) || !!(window.L && window.L.Browser && window.L.Browser.mobile);
   const REDUCIDO = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const estado = { datos: null, demo: false, enCurso: false, sel: null, dia: 0, gfs: false, celda: null, orden: [] };
+  const estado = { datos: null, demo: false, enCurso: false, hoyCIP: '', viejo: false, vencido: false, sel: null, dia: 0, gfs: false, celda: null, orden: [] };
   let mapa = null, capa = null, lienzo = null, marcadores = {};
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -43,29 +45,30 @@
     const w = diaSemana(iso);
     return `${largo ? SEM_LARGO[w] : SEM_CORTO[w]} ${p.d} ${MES[p.m - 1]}`;
   }
-  function hora12(h, mi) { return `${h % 12 || 12}:${String(mi).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; }
-  function fechaHoraLocal(iso, largo) { // '2026-12-12T06:00-05:00' ya viene en hora de Perú
-    const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(iso || ''); if (!m) return iso || '';
-    return `${etiquetaDia(m[1], largo)}, ${hora12(+m[2], +m[3])}`;
-  }
-  function desdeUTC(iso) { // convierte una marca UTC a hora de Perú (UTC − 5)
+  function hora12(h, mi) { return `${h % 12 || 12}:${String(mi).padStart(2, '0')}\u00A0${h < 12 ? 'a.\u00A0m.' : 'p.\u00A0m.'}`; }
+  function fechaHoraUTC(iso) { // marca UTC -> 'mar 8 dic, 11:00 a. m.' en hora de Perú (UTC − 5)
     if (!iso) return 'sin dato';
     const t = new Date(iso); if (Number.isNaN(t.getTime())) return iso;
     const l = new Date(t.getTime() - 5 * 3600 * 1000);
     const f = `${l.getUTCFullYear()}-${String(l.getUTCMonth() + 1).padStart(2, '0')}-${String(l.getUTCDate()).padStart(2, '0')}`;
-    return `${etiquetaDia(f, false)}, ${hora12(l.getUTCHours(), l.getUTCMinutes())} (hora de Perú)`;
+    return `${etiquetaDia(f, false)}, ${hora12(l.getUTCHours(), l.getUTCMinutes())}`;
   }
   function peruISO(iso) { // marca UTC -> 'YYYY-MM-DDTHH:MM' en hora de Perú
     const t = new Date(iso); if (Number.isNaN(t.getTime())) return '';
     return new Date(t.getTime() - 5 * 3600 * 1000).toISOString().slice(0, 16);
   }
-  function hoyPeru() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date()); } catch (e) { return ''; } }
   function diaCIP(t) { // el día del CIP empieza a las 13:00 de Perú
     const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})/.exec(t || ''); if (!m) return '';
     let d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
     if (+m[4] < 13) d = new Date(d.getTime() - 86400000);
     return d.toISOString().slice(0, 10);
   }
+  function diaSiguiente(iso) { const p = partesFecha(iso); return new Date(Date.UTC(p.y, p.m - 1, p.d + 1)).toISOString().slice(0, 10); }
+  const hoyCIP = () => diaCIP(peruISO(new Date().toISOString())); // día CIP de ahora, con el reloj
+  function finCobertura() { const u = estado.datos.dias[estado.datos.dias.length - 1]; return diaSiguiente(u); } // hasta las 12:59 p. m. de Perú de ese día
+  const finMs = () => { const p = partesFecha(finCobertura()); return Date.UTC(p.y, p.m - 1, p.d, 17, 59, 59); }; // 12:59 p. m. de Perú = 17:59 UTC
+  const mananaVigente = (c) => !!c.manana_sugerida && (estado.demo || !(Date.parse(c.manana_sugerida) + 4 * 3600000 < Date.now())); // la ventana va de 6 a 10 a. m.; vence a las 10
+  const rangoManana = (c, largo) => `${etiquetaDia(c.manana_sugerida.slice(0, 10), largo)}, de 6 a 10\u00A0a.\u00A0m.`;
 
   // ---------- Datos ----------
   async function pedir(url) {
@@ -80,20 +83,16 @@
     return d;
   }
   async function cargar() {
-    const forzarDemo = /[?&]datos=demo\b/.test(location.search);
-    if (!forzarDemo) {
-      try { return { datos: validar(await pedir('data/rancha.json')), demo: false }; } catch (e) { /* sigue con el ejemplo */ }
-    }
-    return { datos: validar(await pedir('data/rancha_demo.json')), demo: true };
+    const forzarDemo = /[?&](?:demo(?:[=&]|$)|datos=demo\b)/.test(location.search); // el ejemplo solo se carga si se pide
+    if (forzarDemo) return { datos: validar(await pedir('data/rancha_demo.json')), demo: true };
+    return { datos: validar(await pedir('data/rancha.json')), demo: false }; // si falla, iniciar() muestra el error
   }
 
-  // El día 0 está en curso si la corrida se generó dentro de él (el día CIP va de 13:00 a 12:59 de Perú).
-  function diaEnCurso() {
-    const m = estado.datos.meta || {}, d0 = (estado.datos.dias || [])[0];
-    return !!(d0 && m.generado_utc && diaCIP(peruISO(m.generado_utc)) === d0);
-  }
-  const rotuloDia = (iso, largo) => etiquetaDia(iso, largo) + (iso === estado.datos.dias[0] && estado.enCurso ? ' (en curso)' : '');
-  function unir(l) { const y = (x) => (/^h?i/i.test(x) ? ' e ' : ' y '); return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + y(l[l.length - 1]) + l[l.length - 1]; }
+  // El día en curso sale del reloj: el día CIP va de 13:00 a 12:59 de Perú.
+  const diaEnCurso = () => estado.datos.dias.includes(estado.hoyCIP);
+  const esPasado = (iso) => !!estado.hoyCIP && iso < estado.hoyCIP;
+  const rotuloDia = (iso, largo) => etiquetaDia(iso, largo) + (iso === estado.hoyCIP && estado.enCurso ? ' (en curso)' : esPasado(iso) ? ' (ya pasó)' : '');
+  function unir(l, f = (x) => x) { const y = (x) => (/^h?i/i.test(x) ? ' e ' : ' y '); return l.length < 2 ? l.map(f).join('') : l.slice(0, -1).map(f).join(', ') + y(l[l.length - 1]) + f(l[l.length - 1]); }
   function mismoCuadro(c) { // otros caseríos en la misma fila y columna de la malla de 3 km
     if (c.fila == null || c.col == null) return '';
     const o = estado.datos.caserios.filter((x) => x.id !== c.id && x.fila === c.fila && x.col === c.col).map((x) => x.nombre);
@@ -127,19 +126,23 @@
 
   // ---------- Encabezado, avisos, resumen ----------
   function textoBajada(nd) {
-    if (estado.enCurso) return nd === 1 ? 'para el día en curso' : nd === 2 ? 'para el día en curso y el siguiente' : `para el día en curso y los ${nd - 1} siguientes`;
+    if (estado.enCurso && estado.datos.dias[0] === estado.hoyCIP) return nd === 1 ? 'para el día en curso' : nd === 2 ? 'para el día en curso y el siguiente' : `para el día en curso y los ${nd - 1} siguientes`;
     return nd === 1 ? 'para el próximo día' : `para los próximos ${nd} días`;
   }
   function pintarCabecera() {
     const m = estado.datos.meta || {};
-    $('#ficha-corrida').textContent = desdeUTC(m.gfs_corrida_utc);
-    $('#ficha-generado').textContent = desdeUTC(m.generado_utc);
-    $('#ficha-indice').textContent = `Índice de rancha del CIP, ${CULTIVAR[m.cultivar] || 'cultivar ' + (m.cultivar || 's/d')}`;
+    const fin = finCobertura();
+    $('#ficha-linea').textContent = `Pronóstico del ${fechaHoraUTC(m.generado_utc)} · cubre hasta el ${etiquetaDia(fin, false)}, 12:59\u00A0p.\u00A0m.`;
     const nd = estado.datos.dias.length;
     $('#bajada-n').textContent = `${estado.datos.caserios.length} caseríos`;
     $('#bajada-dias').textContent = textoBajada(nd);
     $('#aviso-ejemplo').hidden = !(estado.demo || m.ejemplo === true);
     const avisos = (m.avisos || []).map((a) => (typeof a === 'string' ? a : (a && (a.texto || a.mensaje)) || '')).filter(Boolean);
+    const gen = Date.parse(m.generado_utc), horas = Math.round((Date.now() - gen) / 3600000);
+    estado.vencido = !estado.demo && Date.now() > finMs();
+    estado.viejo = !estado.demo && (estado.vencido || (!Number.isNaN(gen) && Date.now() - gen > 24 * 3600000));
+    if (estado.vencido) avisos.unshift(`Este aviso ya venció: cubría hasta el ${etiquetaDia(fin, false)}, 12:59\u00A0p.\u00A0m. No lo use para decidir hasta que se actualice.`);
+    else if (estado.viejo) avisos.unshift(`Este aviso se generó el ${fechaHoraUTC(m.generado_utc)} (hace ${horas} h) y puede estar desactualizado. Úselo con cuidado hasta que se actualice.`);
     $('#avisos-datos').innerHTML = avisos.map((t) => `<p class="aviso aviso--limite" role="note"><svg class="aviso__icono" aria-hidden="true"><use href="#i-revise"/></svg><span>${esc(t)}</span></p>`).join('');
   }
   function pintarResumen() {
@@ -148,7 +151,23 @@
     const seg = NIVELES.filter((n) => cuenta[n]).map((n) =>
       `<span class="resumen__segmento nivel--${n}" style="flex:${cuenta[n]} 1 0" title="${esc(ETIQUETA[n])}: ${cuenta[n]}">${icono(n)}${cuenta[n]}</span>`).join('');
     const texto = NIVELES.map((n) => `${ETIQUETA[n]} ${cuenta[n]}`).join(' · ');
-    $('#resumen').innerHTML = `<div class="resumen__barra" role="img" aria-label="Caseríos por nivel: ${esc(texto)}">${seg}</div><p class="resumen__texto">${esc(texto)} · ${estado.datos.caserios.length} caseríos</p>`;
+    $('#resumen').innerHTML = `<p class="resumen__hoy">${lineaHoy(cuenta)}</p><div class="resumen__barra" role="img" aria-label="Caseríos por nivel: ${esc(texto)}">${seg}</div><p class="resumen__texto">${esc(texto)} · ${estado.datos.caserios.length} caseríos. Toque un caserío para ver su detalle.</p>`;
+  }
+  function lineaHoy(cuenta) { // el resultado en una línea, armada con los datos
+    const de = (n) => estado.orden.filter((c) => nivelDe(c) === n);
+    const nom = (c) => `<strong>${esc(c.nombre)}</strong>`;
+    const pr = de('proteja'), rv = de('revise'), at = de('atento');
+    const pre = estado.viejo ? `Según el aviso del ${esc(fechaHoraUTC(estado.datos.meta && estado.datos.meta.generado_utc))}:` : 'Hoy:';
+    const f = [];
+    pr.forEach((c, i) => {
+      const m = mananaVigente(c) ? ` (buena mañana: ${esc(rangoManana(c, false))})` : '';
+      f.push(`${i === 0 ? pre + ' ' : ''}${nom(c)}, proteja el cultivo${m}.`);
+    });
+    if (rv.length) f.push(`${pr.length ? '' : pre + ' '}Revise su chacra: ${unir(rv.map((c) => c.nombre), (x) => nom({ nombre: x }))}.`);
+    if (!pr.length && !rv.length) f.push(estado.viejo ? `${pre.replace(/:$/, ',')} ningún caserío llega al aviso.` : 'Hoy ningún caserío llega al aviso.');
+    if (at.length) f.push(`Atento: ${unir(at.map((c) => c.nombre), (x) => nom({ nombre: x }))}.`);
+    if (cuenta.bajo) f.push(at.length || pr.length || rv.length ? (cuenta.bajo === 1 ? 'El otro caserío, riesgo bajo.' : `Los otros ${cuenta.bajo} caseríos, riesgo bajo.`) : `Los ${cuenta.bajo} caseríos, riesgo bajo.`);
+    return f.join(' ');
   }
 
   // ---------- Semáforo ----------
@@ -157,8 +176,8 @@
     const marca = (umbral() / escala) * 100;
     $('#lista').innerHTML = estado.orden.map((c) => {
       const n = nivelDe(c), t = totales(c);
-      const manana = (n === 'proteja' && c.manana_sugerida)
-        ? `<span class="fila__manana"><svg aria-hidden="true" focusable="false"><use href="#i-aplicar"/></svg> Mejor mañana: <strong>${esc(fechaHoraLocal(c.manana_sugerida, false))}</strong></span>` : '';
+      const manana = (n === 'proteja' && mananaVigente(c))
+        ? `<span class="fila__manana"><svg aria-hidden="true" focusable="false"><use href="#i-aplicar"/></svg> Buena mañana: <strong>${esc(rangoManana(c, false))}</strong></span>` : '';
       const cuadro = mismoCuadro(c) ? `<span class="fila__cuadro">${esc(mismoCuadro(c))}</span>` : '';
       const barra = (rot, cls, v) => `<span class="barra"><span>${rot}</span><span class="barra__pista"><i class="${cls}" style="width:${Math.min(100, (v / escala) * 100)}%"></i><b style="left:${marca}%"></b></span><span class="barra__num">${num(v)}</span></span>`;
       return `<li><button class="fila nivel--${n}" type="button" data-id="${esc(c.id)}" aria-pressed="${c.id === estado.sel}">
@@ -167,7 +186,7 @@
         <span class="fila__bu" aria-label="BU acumuladas en ${estado.datos.dias.length} días: modelo ${t.modelo}, GFS ${t.gfs}">${barra('Modelo', 'm', t.modelo)}${barra('GFS', 'g', t.gfs)}</span>
       </button></li>`;
     }).join('');
-    $('#leyenda-lista').textContent = `BU acumuladas en ${estado.datos.dias.length} días, del modelo frente al GFS tal cual. La marca vertical es el umbral de ${umbral()} BU.`;
+    $('#leyenda-lista').textContent = `Unidades de tizón (BU) acumuladas en ${estado.datos.dias.length} días, del modelo frente al GFS (pronóstico mundial del servicio meteorológico de EE. UU., en cuadros de unos 27 km) tal cual. La marca vertical es el umbral de ${umbral()} BU.`;
   }
 
   // ---------- Gráficas SVG ----------
@@ -284,12 +303,11 @@
   function pintarDetalle() {
     const c = porId(estado.sel); if (!c) return;
     const n = nivelDe(c), t = totales(c), def = defNivel(n), hs = prepararHoras(c);
-    const wa = c.parte_texto ? `https://wa.me/?text=${encodeURIComponent(c.parte_texto)}` : '';
+    const wa = c.parte_texto ? `https://wa.me/?text=${encodeURIComponent(parte(c))}` : '';
     const apl = (c.aplicaciones && c.aplicaciones.modelo) || [];
     const motivo = MOTIVO[c.manana_motivo];
-    const manana = (n === 'proteja' && c.manana_sugerida)
-      ? `<div class="manana"><svg aria-hidden="true" focusable="false"><use href="#i-aplicar"/></svg><p><strong>Mejor mañana para aplicar: ${esc(fechaHoraLocal(c.manana_sugerida, true))}</strong><small>Primera hora buena entre las 6 y las 10 a. m.${motivo ? `, ${esc(motivo)}` : ''}. Siga la etiqueta del producto y consulte al SENASA.</small></p></div>` : '';
-    const audio = (typeof c.audio === 'string' && c.audio) ? `<audio controls src="${esc(c.audio)}">Su navegador no reproduce audio.</audio>` : '';
+    const manana = (n === 'proteja' && mananaVigente(c))
+      ? `<div class="manana"><svg aria-hidden="true" focusable="false"><use href="#i-aplicar"/></svg><p><strong>Buena mañana para aplicar: ${esc(rangoManana(c, true))}</strong><small>Primera mañana buena entre las 6 y las 10\u00A0a.\u00A0m.${motivo ? `, ${esc(motivo)}` : ''}. Siga la etiqueta del producto y consulte al SENASA.</small></p></div>` : '';
     $('#detalle').innerHTML = `<article class="detalle__tarjeta" aria-labelledby="t-caserio">
       <header class="detalle__cabeza nivel--${n}">
         <a class="solo-movil" href="#semaforo" style="color:inherit">← Volver al semáforo</a>
@@ -314,6 +332,7 @@
             <li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x=".5" y=".5" width="21" height="21" fill="url(#p-altura)" stroke="#B54708"/></svg><span>GFS corregido por altura <b>${num(t.gfs_altura)}</b> BU</span></li>
             ${apl.length ? `<li><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#B42318"><use href="#i-aplicar"/></svg><span>Día en que el modelo llega a ${umbral()} BU acumuladas: <b>${esc(apl.map((f) => etiquetaDia(f, false)).join(', '))}</b></span></li>` : ''}
           </ul>
+          ${(t.gfs_altura >= umbral() && (n === 'bajo' || n === 'atento')) ? `<p class="bloque__rotulo nota-altura">El GFS corregido por altura llega a ${num(t.gfs_altura)} BU. Es solo una cifra para comparar y no cambia el nivel: el nivel lo deciden el modelo y el GFS tal cual.</p>` : ''}
         </div>
         <div class="bloque">
           <h3>Horas de humedad y temperatura</h3>
@@ -327,20 +346,30 @@
           <div class="grafica" id="g-lluvia"></div>
         </div>
         ${tablaNumeros(c, hs)}
-        <div class="compartir">
-          <h3>Parte para compartir</h3>
-          ${c.parte_texto ? `<p class="parte" id="parte-texto">${esc(c.parte_texto)}</p>
-          <div class="acciones">
-            <a class="boton boton--whatsapp" href="${wa}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 3h18v14H9l-6 5z"/></svg>Compartir por WhatsApp</a>
-            <button class="boton boton--sec" type="button" id="copiar-parte">Copiar el parte</button>
-          </div>` : '<p>Este caserío no trae parte en el archivo de datos.</p>'}
-          ${audio}
-        </div>
+        ${compartirHTML(c, wa)}
       </div>
     </article>`;
     $('#r-hum').textContent = '';
     dibujarGraficas();
     const bc = $('#copiar-parte'); if (bc) bc.addEventListener('click', copiarParte);
+  }
+  function compartirHTML(c, wa) {
+    const audio = (typeof c.audio === 'string' && c.audio) ? `<audio controls src="${esc(c.audio)}">Su navegador no reproduce audio.</audio>` : '';
+    return `<div class="compartir">
+          <h3>Parte para compartir</h3>
+          ${c.parte_texto ? `<p class="parte" id="parte-texto">${esc(parte(c))}</p>
+          ${estado.demo || estado.vencido ? '' : `<div class="acciones">
+            <a class="boton boton--whatsapp" href="${wa}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 3h18v14H9l-6 5z"/></svg>Compartir por WhatsApp</a>
+            <button class="boton boton--sec" type="button" id="copiar-parte">Copiar el parte</button>
+          </div>`}` : '<p>Este caserío no trae parte en el archivo de datos.</p>'}
+          ${audio}
+        </div>`;
+  }
+  // El parte que se comparte: fecha del aviso, texto del caserío y enlace directo al caserío.
+  function parte(c) {
+    const f = fechaHoraUTC(estado.datos.meta && estado.datos.meta.generado_utc);
+    const texto = c.parte_texto.replace(/^Rancha al día,\s*/, '');
+    return `${estado.demo ? 'EJEMPLO, NO USAR. ' : ''}Rancha al día · aviso del ${f} ${texto} Vea su caserío: ${location.origin}${location.pathname}#c=${c.id}`;
   }
   function rotuloLluvia() {
     const t = (estado.datos.meta && estado.datos.meta.lluvia_rotulo) || 'lluvia del GFS de 27 km, el modelo no la reduce';
@@ -353,7 +382,7 @@
     if (hs.length) {
       const g = graficaHumedad(hs, w, estado.dia, c.nombre);
       $('#g-hum').innerHTML = g.svg + '<ul class="leyenda"><li><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" fill="#1F3A5F"/></svg><span>Hora con humedad de 85 % o más</span></li><li><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" fill="#B9C4D3"/></svg><span>Hora con menos de 85 %</span></li></ul>';
-      $('#r-hum').textContent = `Humedad relativa por hora del modelo (%). ${g.hum} de ${hs.length} horas llegan a 85 % o más; esas son las que suman BU. Abajo, la temperatura (°C). Cada día empieza a la 1:00 p. m. La franja gris marca el día elegido en el mapa.`;
+      $('#r-hum').textContent = `Humedad relativa por hora del modelo (%). ${g.hum} de ${hs.length} horas llegan a 85 % o más; esas son las que suman BU. Abajo, la temperatura (°C). Cada día empieza a la 1:00\u00A0p.\u00A0m. La franja gris marca el día elegido en el mapa.`;
       $('#g-temp').innerHTML = graficaTemperatura(hs, w, estado.dia, c.nombre);
       $('#g-lluvia').innerHTML = graficaLluvia(hs, w, estado.dia, c.nombre);
     } else {
@@ -361,8 +390,8 @@
     }
   }
   async function copiarParte() {
-    const c = porId(estado.sel); if (!c || !c.parte_texto) return;
-    try { await navigator.clipboard.writeText(c.parte_texto); }
+    const c = porId(estado.sel); if (!c || !c.parte_texto || estado.demo || estado.vencido) return;
+    try { await navigator.clipboard.writeText(parte(c)); }
     catch (e) { const r = document.createRange(); r.selectNodeContents($('#parte-texto')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (e2) { /* sin permiso */ } }
     avisar('Parte copiado');
   }
@@ -370,9 +399,10 @@
   function avisar(texto) { const t = $('#toast'); t.textContent = texto; t.classList.add('visible'); clearTimeout(temporizador); temporizador = setTimeout(() => t.classList.remove('visible'), 3000); }
 
   // ---------- Selección ----------
-  function seleccionar(id, desdeLista, mover = true) {
+  function seleccionar(id, desdeLista, mover = true, url = true) {
     if (!porId(id)) return;
     estado.sel = id;
+    if (url && window.history && history.replaceState) { try { history.replaceState(null, '', '#c=' + id); } catch (e) { /* sin historial */ } }
     document.querySelectorAll('.fila').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
     pintarDetalle();
     marcarMarcadores();
@@ -384,10 +414,10 @@
 
   // ---------- Mapa ----------
   function pintarControlesMapa() {
-    const hoy = hoyPeru();
     $('#dias').innerHTML = estado.datos.dias.map((d, k) => {
-      const p = partesFecha(d), sem = (k === 0 && estado.enCurso) ? 'en curso' : (d === hoy && !estado.enCurso ? 'hoy' : SEM_CORTO[diaSemana(d)]);
-      return `<button class="dia" type="button" data-dia="${k}" aria-pressed="${k === estado.dia}" aria-label="${esc(rotuloDia(d, true))}"><span class="dia__sem">${sem}</span><span class="dia__fecha">${p.d} ${MES[p.m - 1]}</span></button>`;
+      const p = partesFecha(d), pasado = esPasado(d);
+      const sem = (d === estado.hoyCIP && estado.enCurso) ? 'en curso' : pasado ? 'ya pasó' : SEM_CORTO[diaSemana(d)];
+      return `<button class="dia${pasado ? ' dia--pasado' : ''}" type="button" data-dia="${k}" aria-pressed="${k === estado.dia}" aria-label="${esc(rotuloDia(d, true))}"><span class="dia__sem">${sem}</span><span class="dia__fecha">${p.d} ${MES[p.m - 1]}</span></button>`;
     }).join('');
     $('#leyenda-mapa').innerHTML = '<span style="background:#fff;border-right:1px solid #CFC8B8">BU del día</span>' +
       [0, 1, 2, 3, 4, 5, 6, 7].map((v) => v === 0 ? '<span style="background:#fff;border-right:1px solid #CFC8B8">0</span>' : `<span class="${v >= 5 ? 't' : ''}" style="background:${RAMPA[v - 1]}">${v}</span>`).join('');
@@ -419,7 +449,7 @@
     Object.keys(marcadores).forEach((id) => {
       const el = marcadores[id].getElement(); if (!el) return;
       const sel = id === estado.sel; el.firstElementChild && el.firstElementChild.classList.toggle('marcador--sel', sel);
-      marcadores[id].setZIndexOffset(sel ? 1000 : 0);
+      marcadores[id].setZIndexOffset(ZINDEX[nivelDe(porId(id))] + (sel ? 4000 : 0));
     });
   }
   function leerCelda(ll) {
@@ -434,9 +464,10 @@
   function iniciarMapa() {
     const caja = $('#mapa-lienzo');
     if (!window.L) { caja.innerHTML = '<p class="sin-mapa"><strong>No se pudo cargar el mapa.</strong> Puede que no tenga conexión. El semáforo y el detalle del caserío siguen funcionando.</p>'; return; }
+    $('#mapa-movil').hidden = !MOVIL;
     const B = limitesMalla(), bounds = [[B.sur, B.oeste], [B.norte, B.este]];
     lienzo = document.createElement('canvas');
-    mapa = L.map(caja, { zoomControl: true, keyboard: true, zoomSnap: 0.25, maxBounds: L.latLngBounds(bounds).pad(1.5), minZoom: 7 });
+    mapa = L.map(caja, { zoomControl: true, dragging: !MOVIL, keyboard: true, zoomSnap: 0.25, maxBounds: L.latLngBounds(bounds).pad(1.5), minZoom: 7 });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(mapa);
     capa = L.imageOverlay('data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', bounds, { opacity: .78, className: 'celdas-3km', interactive: false, alt: '' }).addTo(mapa);
     mapa.fitBounds(bounds, { padding: [4, 4] });
@@ -444,7 +475,7 @@
     estado.datos.caserios.forEach((c) => {
       const n = nivelDe(c);
       const ic = L.divIcon({ className: '', html: `<span class="marcador nivel--${n}">${icono(n)}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
-      const mk = L.marker([c.lat, c.lon], { icon: ic, title: `${c.nombre}, ${ETIQUETA[n]}`, alt: `${c.nombre}, nivel ${ETIQUETA[n]}`, keyboard: true }).addTo(mapa);
+      const mk = L.marker([c.lat, c.lon], { icon: ic, title: `${c.nombre}, ${ETIQUETA[n]}`, alt: `${c.nombre}, nivel ${ETIQUETA[n]}`, keyboard: true, zIndexOffset: ZINDEX[n] }).addTo(mapa);
       mk.bindTooltip(`${c.nombre} · ${ETIQUETA[n]}`, { direction: 'top', offset: [0, -14] });
       mk.on('click', () => { seleccionar(c.id, false); const sec = $('#caserio'); if (window.innerWidth < 1024) { sec.scrollIntoView({ block: 'start', behavior: REDUCIDO ? 'auto' : 'smooth' }); } });
       marcadores[c.id] = mk;
@@ -458,6 +489,7 @@
   function pintarNiveles() {
     $('#niveles').innerHTML = NIVELES.map((n) => { const d = defNivel(n); return `<li class="nivel--${n}-fila">${chip(n)}<span><strong>${esc(d.mensaje)}.</strong> Cuando ${esc(d.regla)}.</span></li>`; }).join('');
     const m = estado.datos.meta || {};
+    $('#cuenta-inicio').textContent = `${etiquetaDia(estado.datos.dias[0], false)}, 1:00\u00A0p.\u00A0m.`;
     $('#nota-umbral').textContent = `La regla de ${umbral()} BU o más es la del índice del CIP. El umbral de ${umbralAtento()} BU para «Atento» es propio del equipo y está sin validar con brotes observados.${m.min_dias ? ` El mínimo entre aplicaciones que se usa es de ${m.min_dias} días.` : ''}`;
   }
 
@@ -465,9 +497,12 @@
   function mostrarError() {
     $('#lista').innerHTML = '';
     $('#detalle').innerHTML = '';
-    $('#avisos-datos').innerHTML = '<div class="aviso aviso--error" role="alert"><svg class="aviso__icono" aria-hidden="true"><use href="#i-proteja"/></svg><div><p><strong>No se pudieron cargar los datos.</strong> Si abrió el archivo con doble clic, ábralo desde un servidor local (vea el README de <code>app/frontend</code>). Si publicó la página, revise que existan <code>data/rancha.json</code> o <code>data/rancha_demo.json</code>.</p><button type="button" id="reintentar">Reintentar</button></div></div>';
+    $('#resumen').innerHTML = '';
+    $('#leyenda-lista').hidden = true;
+    document.querySelector('.ayuda--bu').hidden = true;
+    $('#avisos-datos').innerHTML = '<div class="aviso aviso--error" role="alert"><svg class="aviso__icono" aria-hidden="true"><use href="#i-proteja"/></svg><div><p><strong>No se pudo cargar el pronóstico.</strong> Revise su señal y vuelva a cargar la página.</p><button type="button" id="reintentar">Volver a cargar</button></div></div>';
     $('#reintentar').addEventListener('click', () => location.reload());
-    $('#ficha-corrida').textContent = 'sin datos'; $('#ficha-generado').textContent = 'sin datos';
+    $('#ficha-linea').textContent = 'Sin datos del pronóstico';
   }
   function enlazarEventos() {
     $('#lista').addEventListener('click', (e) => { const b = e.target.closest('.fila'); if (b) seleccionar(b.dataset.id, true); });
@@ -478,18 +513,26 @@
       actualizarEstadoMapa(); pintarCapa(); dibujarGraficas(); if (estado.celda) leerCelda(estado.celda);
     });
     $('#interruptor-gfs').addEventListener('click', () => { estado.gfs = !estado.gfs; actualizarEstadoMapa(); pintarCapa(); if (estado.celda) leerCelda(estado.celda); });
+    window.addEventListener('hashchange', () => { const id = caserioDelEnlace(); if (id && id !== estado.sel) seleccionar(id, true); });
     let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { dibujarGraficas(); if (mapa) mapa.invalidateSize(); }, 150); });
   }
   async function iniciar() {
     let r;
     try { r = await cargar(); } catch (e) { mostrarError(); return; }
-    estado.datos = r.datos; estado.demo = r.demo; estado.enCurso = diaEnCurso();
+    estado.datos = r.datos; estado.demo = r.demo; estado.hoyCIP = r.demo ? r.datos.dias[0] : hoyCIP(); estado.enCurso = diaEnCurso();
+    if (estado.enCurso) estado.dia = estado.datos.dias.indexOf(estado.hoyCIP);
     ordenar();
     estado.sel = estado.orden[0].id;
     pintarCabecera(); pintarResumen(); pintarLista(); pintarNiveles(); pintarControlesMapa();
     enlazarEventos();
     iniciarMapa();
-    seleccionar(estado.sel, false, false);
+    const directo = caserioDelEnlace();
+    if (directo) seleccionar(directo, true); else seleccionar(estado.sel, false, false, false);
+  }
+  function caserioDelEnlace() { // enlace directo: #c=<id>
+    const m = /^#c=([^&]+)/.exec(location.hash); if (!m) return null;
+    let id = m[1]; try { id = decodeURIComponent(id); } catch (e) { /* queda tal cual */ }
+    return porId(id) ? id : null;
   }
   iniciar();
 })();

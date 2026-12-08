@@ -20,7 +20,7 @@
     "lluvia_rotulo": "lluvia del GFS de 27 km, el modelo no la reduce",
     "niveles": [
       {"id": "proteja", "mensaje": "Proteja el cultivo", "regla": "el modelo acumula 30 BU o más, con o sin el GFS"},
-      {"id": "revise", "mensaje": "Revise el cultivo en los próximos 3 días", "regla": "solo el GFS tal cual acumula 30 BU o más"},
+      {"id": "revise", "mensaje": "Revise su chacra esta semana", "regla": "solo el GFS tal cual acumula 30 BU o más"},
       {"id": "atento", "mensaje": "Esté atento al cultivo", "regla": "el modelo acumula de 20 a 29 BU (umbral 20 propio del equipo)"},
       {"id": "bajo", "mensaje": "Riesgo bajo por ahora", "regla": "el modelo acumula menos de 20 BU"}
     ],

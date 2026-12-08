@@ -190,7 +190,8 @@ def armar_documento(P, G, tt, caserios, wrf_lats, wrf_lons, lluvia, ahora_utc, g
             'orden_bu_modelo': rango[k],
             'manana_sugerida': manana, 'manana_motivo': motivo,
             'horas': horas,
-            'parte_texto': RI.parte_texto(c['nombre'], cl['nivel'], total_m[k], fecha_cruce, manana, motivo, total_g[k], nd),
+            'parte_texto': RI.parte_texto(c['nombre'], cl['nivel'], total_m[k], fecha_cruce, manana, motivo, total_g[k], nd,
+                                       fechas[cl['ap_gfs'][0]] if cl['ap_gfs'] else None),
             'audio': None,
         })
 

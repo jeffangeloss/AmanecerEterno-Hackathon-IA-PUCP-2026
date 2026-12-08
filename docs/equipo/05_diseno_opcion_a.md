@@ -2,7 +2,7 @@
 
 - Qué contiene: arquitectura, flujo de datos, los 17 caseríos, el índice cip_85, el piso de seguridad, el formato de salida, la suavización de las 7 p. m. y lo que queda fuera del MVP.
 - Cuándo leerlo: antes de escribir `app/backend/rancha.py`, `app/backend/rancha_indice.py` o la página de `app/frontend/`.
-- Actualizado: 6-dic-2026
+- Actualizado: 8-dic-2026
 
 ## Términos de este archivo
 
@@ -86,7 +86,7 @@
 |---|---|
 | El modelo y el GFS | «Proteja el cultivo», con la mañana sugerida |
 | Solo el modelo | «Proteja el cultivo», con la mañana sugerida |
-| Solo el GFS | «Revise el cultivo en los próximos 3 días» (nunca «no fumigue») |
+| Solo el GFS | «Revise su chacra esta semana» (nunca «no fumigue») |
 | Ninguno | Nivel bajo, con el orden de los caseríos |
 
 - El modelo nunca apaga un aviso del GFS. Su aporte es marcar avisos que el GFS no ve y ordenar los caseríos.

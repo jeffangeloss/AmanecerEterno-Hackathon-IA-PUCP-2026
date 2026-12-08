@@ -41,7 +41,7 @@ python app/backend/rancha.py --device auto
 | Nivel | Regla | Mensaje |
 |---|---|---|
 | `proteja` | el modelo llega a 30 BU, con o sin el GFS | Proteja el cultivo, con la mañana sugerida |
-| `revise` | solo el GFS tal cual llega a 30 BU | Revise el cultivo en los próximos 3 días |
+| `revise` | solo el GFS tal cual llega a 30 BU | Revise su chacra esta semana |
 | `atento` | el modelo suma de 20 a 29 BU (umbral 20 propio del equipo) | Esté atento al cultivo |
 | `bajo` | el modelo suma menos de 20 BU | Riesgo bajo por ahora |
 

@@ -44,7 +44,7 @@ TABLA = """
 """
 BANDAS = ['>27', '23-27', '13-22', '8-12', '3-7', '<3']
 CULTIVARES = ('S', 'MS', 'MR')
-UMBRAL_BU = 30                    # variedad S: 30 BU o más desde la última aplicación
+UMBRAL_BU = 30                    # variedad S: 30 BU o más desde el primer día del pronóstico, suponiendo una aplicación el día anterior
 UMBRAL_ATENTO_BU = 20             # umbral propio del equipo para el nivel «atento»
 MIN_DIAS_ENTRE_APLICACIONES = 5   # UC IPM; el código del CIP usa 7
 H0_CIP = 13                       # el día cip_85 empieza a las 13:00 hora de Perú
@@ -284,7 +284,7 @@ def elegir_cuadro(dem, wrf_lats, wrf_lons, lat, lon, altitud_m):
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 MENSAJES = {
     'proteja': 'Proteja el cultivo',
-    'revise': 'Revise el cultivo en los próximos 3 días',
+    'revise': 'Revise su chacra esta semana',
     'atento': 'Esté atento al cultivo',
     'bajo': 'Riesgo bajo por ahora',
 }
@@ -377,14 +377,15 @@ def _unidades(n):
     return '%d unidad de tizón (BU)' % n if n == 1 else '%d unidades de tizón (BU)' % n
 
 
-def parte_texto(nombre, nivel, bu_modelo=0, fecha_cruce=None, manana=None, motivo=None, bu_gfs=None, n_dias=7):
+def parte_texto(nombre, nivel, bu_modelo=0, fecha_cruce=None, manana=None, motivo=None, bu_gfs=None, n_dias=7, fecha_gfs=None):
     """Texto llano para el botón de WhatsApp. Sin dosis ni marcas: remite a la etiqueta del producto y al SENASA.
     bu_gfs: BU del GFS tal cual; si llega a 20 o más, «atento» y «bajo» nombran las dos cifras (no dicen «lejos de las 30»).
-    n_dias: días del pronóstico; con menos de 7 el texto no dice «la semana»."""
+    n_dias: días del pronóstico; con menos de 7 el texto no dice «la semana».
+    fecha_gfs: primer día de aplicaciones del GFS; «revise» dice «hacia el …» solo si llega."""
     suma = 'La semana suma %s' if n_dias >= 7 else 'En estos %d días el modelo suma %%s' % n_dias
     gfs_cerca = bu_gfs is not None and int(bu_gfs) >= UMBRAL_ATENTO_BU
     if nivel == 'proteja':
-        txt = ('Rancha al día, %s: proteja el cultivo. El pronóstico trae noches y mañanas húmedas que favorecen la rancha, y se llegaría a las '
+        txt = ('Rancha al día, %s: proteja el cultivo. El pronóstico trae varios días con muchas horas húmedas, que favorecen la rancha. Se llegaría a las '
                '30 unidades de tizón (BU) hacia el %s.' % (nombre, fecha_texto(fecha_cruce)))
         if manana and motivo == 'sin_lluvia_ni_viento':
             txt += (' Una buena mañana para aplicar sería el %s, de 6 a 10 a. m.: el GFS no marca lluvia y el viento es débil.' % fecha_texto(manana))
@@ -393,14 +394,16 @@ def parte_texto(nombre, nivel, bu_modelo=0, fecha_cruce=None, manana=None, motiv
                     'así que mire el cielo antes de salir.' % fecha_texto(manana))
         txt += ' ' + CIERRE
     elif nivel == 'revise':
-        txt = ('Rancha al día, %s: revise el cultivo en los próximos 3 días. Solo el pronóstico del GFS (27 km) llega a las 30 unidades de tizón (BU); '
-               'el modelo de 3 km no lo confirma. Recorra el cultivo y, si ve manchas en las hojas, consulte al SENASA y siga la etiqueta del producto.' % nombre)
+        hacia = ' hacia el %s' % fecha_texto(fecha_gfs) if fecha_gfs else ''
+        txt = ('Rancha al día, %s: revise su chacra esta semana. Solo el pronóstico general del GFS, de 27 km, llega a las 30 unidades de tizón (BU)%s; '
+               'nuestro modelo de 3 km no lo ve, pero por precaución recorra su papa esta semana. '
+               'Si ve manchas en las hojas, consulte al SENASA y siga la etiqueta del producto.' % (nombre, hacia))
     elif nivel == 'atento':
         if gfs_cerca:
             cifras = 'El modelo suma %s, bajo las 30 que piden proteger; el GFS de 27 km suma %d.' % (_unidades(int(bu_modelo)), int(bu_gfs))
         else:
             cifras = (suma % _unidades(int(bu_modelo))) + ', todavía bajo las 30 que piden proteger.'
-        txt = ('Rancha al día, %s: esté atento al cultivo. %s Vuelva a mirar este aviso mañana. '
+        txt = ('Rancha al día, %s: esté atento al cultivo. %s Vuelva a mirar el aviso cuando se actualice. '
                'Para cualquier aplicación, siga la etiqueta del producto y consulte al SENASA.' % (nombre, cifras))
     else:
         if gfs_cerca:

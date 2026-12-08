@@ -94,11 +94,7 @@ button { font: inherit; color: inherit; }
   letter-spacing: .06em; text-transform: uppercase; opacity: .92; margin-bottom: var(--e1);
 }
 .encabezado__bajada { margin-top: var(--e2); font-size: 1.0625rem; max-width: 34ch; }
-.ficha { margin: 0; display: grid; gap: var(--e2); align-content: end; border-left: 4px solid rgba(255,255,255,.45); padding-left: var(--e3); }
-.ficha div { display: grid; }
-.ficha dt { font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
-.ficha dd { margin: 0; font-weight: 700; font-size: 1rem; }
-.ficha div:nth-child(3) { display: none; }
+.ficha { margin: 0; align-self: end; border-left: 4px solid rgba(255,255,255,.45); padding-left: var(--e3); font-weight: 700; font-size: 1rem; }
 
 /* ---------- Sticky navbar ---------- */
 .navbar {
@@ -174,6 +170,8 @@ section { min-width: 0; }
   font-family: var(--fuente-titulo); font-weight: 700; font-size: 1.0625rem;
 }
 .resumen__segmento svg { width: 1.25em; height: 1.25em; }
+.resumen__hoy { margin-bottom: var(--e3); font-size: 1.1875rem; line-height: 1.4; max-width: 62ch; }
+.resumen__hoy strong { font-family: var(--fuente-titulo); }
 .resumen__texto { margin-top: var(--e2); color: var(--tinta-suave); font-size: 1rem; }
 
 /* ---------- Semáforo: lista de datos ---------- */
@@ -206,6 +204,7 @@ section { min-width: 0; }
 .barra__pista i.g { background: repeating-linear-gradient(45deg, var(--serie-gfs) 0 3px, #fff 3px 6px); border: 1px solid var(--serie-gfs); }
 .barra__pista b { position: absolute; top: -3px; bottom: -3px; width: 3px; background: var(--tinta); margin-left: -1px; }
 .barra__num { text-align: right; font-weight: 700; }
+.ayuda--bu { margin: var(--e3) 0 0; }
 .leyenda-lista { margin-top: var(--e3); color: var(--tinta-suave); font-size: 1rem; }
 
 /* ---------- Skeleton loader ---------- */
@@ -278,6 +277,7 @@ table.numeros tbody tr:nth-child(even) { background: var(--superficie-alt); }
   transition: background-color .18s ease, border-color .18s ease;
 }
 .dia:hover { border-color: var(--marca); }
+.dia--pasado { background: var(--superficie-alt); color: var(--tinta-suave); border-style: dashed; }
 .dia[aria-pressed="true"] { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); }
 .dia__sem { font-size: .875rem; text-transform: uppercase; letter-spacing: .04em; }
 .dia__fecha { font-weight: 700; font-size: 1rem; white-space: nowrap; }
@@ -297,9 +297,9 @@ table.numeros tbody tr:nth-child(even) { background: var(--superficie-alt); }
 .mapa__celda { margin-top: var(--e3); min-height: 3em; font-weight: 700; }
 .mapa__nota { margin-top: var(--e2); color: var(--tinta-suave); font-size: 1rem; }
 
-.marcador { display: block; width: 30px; height: 30px; color: var(--fondo-chip); --glifo: var(--texto-chip); filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); transition: transform .15s ease; }
+.marcador { display: block; width: 30px; height: 30px; color: var(--fondo-chip); --glifo: var(--texto-chip); filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); transition: box-shadow .15s ease; }
 .marcador svg { width: 100%; height: 100%; display: block; }
-.marcador--sel { transform: scale(1.5); filter: drop-shadow(0 0 0 #000) drop-shadow(0 0 2px #17201B) drop-shadow(0 0 3px #fff); }
+.marcador--sel { border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--marca); }
 .leaflet-marker-icon:focus-visible { outline: 3px solid var(--marca); outline-offset: 3px; border-radius: 50%; }
 .leaflet-container { font-family: var(--fuente-texto); }
 .leaflet-tooltip { font-weight: 700; font-size: 14px; color: var(--tinta); }
@@ -330,9 +330,7 @@ table.numeros tbody tr:nth-child(even) { background: var(--superficie-alt); }
 
 /* ---------- Escritorio ---------- */
 @media (min-width: 720px) {
-  .ficha div:nth-child(3) { display: grid; }
-  .ficha dt { font-size: .875rem; }
-  .ficha dd { font-size: 1.125rem; }
+  .ficha { font-size: 1.125rem; }
   .encabezado__interior { grid-template-columns: 1.4fr 1fr; align-items: end; padding: var(--e7) var(--e5) var(--e6); }
   .encabezado h1 { font-size: 3.5rem; }
   .avisos, main { padding-left: var(--e5); padding-right: var(--e5); }
@@ -350,6 +348,23 @@ table.numeros tbody tr:nth-child(even) { background: var(--superficie-alt); }
   .mapa__lienzo { height: 540px; }
   .detalle__cuerpo { padding: var(--e5); }
   .detalle__cabeza { padding: var(--e5); }
+}
+
+/* ---------- Celular: cabecera compacta y mapa de 320 px ---------- */
+@media (max-width: 719px) {
+  .encabezado__interior { padding: var(--e3) var(--e4); gap: var(--e2); }
+  .encabezado h1 { font-size: 1.75rem; }
+  .encabezado__lugar { display: none; }
+  .encabezado__bajada { font-size: 1rem; margin-top: 0; max-width: none; line-height: 1.35; }
+  .ficha { font-size: 1rem; }
+  .avisos { padding-top: var(--e3); gap: var(--e2); }
+  .aviso { padding: var(--e2) var(--e3); font-size: 1rem; }
+  main { padding-top: var(--e4); }
+  .seccion-cabeza { margin-bottom: var(--e2); }
+  .rotulo-indice { font-size: 1rem; }
+}
+@media (max-width: 767px) {
+  .mapa__lienzo { height: 320px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

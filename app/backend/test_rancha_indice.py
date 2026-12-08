@@ -192,7 +192,7 @@ class PisoYNiveles(unittest.TestCase):
     def test_solo_gfs_nunca_apaga_el_aviso(self):
         r = RI.clasificar([0, 0, 0, 0, 0, 0, 0], [7, 7, 7, 7, 7, 7, 7])
         self.assertEqual((r['lo_marca'], r['nivel'], r['mensaje']),
-                         ('solo_gfs', 'revise', 'Revise el cultivo en los próximos 3 días'))
+                         ('solo_gfs', 'revise', 'Revise su chacra esta semana'))
         self.assertIsNone(r['idx_cruce'])
 
     def test_ninguno_atento_y_bajo(self):
@@ -311,6 +311,28 @@ class ParteTexto(unittest.TestCase):
             self.assertNotIn('brote', t.lower())
             self.assertNotIn('no fumigue', t.lower())
             self.assertIn('Carachuco', t)
+
+
+    def test_revise_nombra_el_dia_del_gfs(self):
+        t = RI.parte_texto('Huáscar', 'revise', bu_modelo=10, bu_gfs=33, fecha_gfs='2026-12-10')
+        self.assertIn('Solo el pronóstico general del GFS, de 27 km, llega a las 30 unidades de tizón (BU) hacia el jueves 10 de diciembre; '
+                      'nuestro modelo de 3 km no lo ve, pero por precaución recorra su papa esta semana.', t)
+        self.assertIn('revise su chacra esta semana', t)
+        s = RI.parte_texto('Huáscar', 'revise', bu_modelo=10, bu_gfs=33)
+        self.assertNotIn('hacia el', s)
+        self.assertIn('llega a las 30 unidades de tizón (BU); nuestro modelo de 3 km no lo ve', s)
+
+    def test_frases_nuevas_de_proteja_y_atento(self):
+        p = RI.parte_texto('Huáscar', 'proteja', bu_modelo=33, fecha_cruce='2026-12-12')
+        self.assertIn('varios días con muchas horas húmedas, que favorecen la rancha. Se llegaría a las 30', p)
+        a = RI.parte_texto('Huáscar', 'atento', bu_modelo=25)
+        self.assertIn('Vuelva a mirar el aviso cuando se actualice.', a)
+        self.assertNotIn('mañana', a)
+
+    def test_ningun_parte_dice_noches_y_mananas(self):
+        for nivel in ('proteja', 'revise', 'atento', 'bajo'):
+            t = RI.parte_texto('Huáscar', nivel, bu_modelo=33, fecha_cruce='2026-12-12', fecha_gfs='2026-12-10')
+            self.assertNotIn('noches y mañanas', t, nivel)
 
     def test_bajo_con_gfs_cerca_nombra_las_dos_cifras(self):
         t = RI.parte_texto('Huáscar', 'bajo', bu_modelo=19, bu_gfs=28)

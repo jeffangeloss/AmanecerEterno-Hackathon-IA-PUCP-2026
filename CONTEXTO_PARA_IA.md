@@ -2,7 +2,7 @@
 
 Este archivo junta AGENTS.md y los documentos de docs/equipo para dar contexto completo a una IA. Lo genera docs/equipo/armar_contexto.py; no se edita a mano.
 
-Generado: 2026-12-06 19:58:04
+Generado: 2026-12-08 15:14:23
 
 ## Indice
 
@@ -735,7 +735,7 @@ salida = times[times >= ahora_utc][:168]   # ahora_utc como 'YYYYMMDDHH'
 
 - Qué contiene: arquitectura, flujo de datos, los 17 caseríos, el índice cip_85, el piso de seguridad, el formato de salida, la suavización de las 7 p. m. y lo que queda fuera del MVP.
 - Cuándo leerlo: antes de escribir `app/backend/rancha.py`, `app/backend/rancha_indice.py` o la página de `app/frontend/`.
-- Actualizado: 6-dic-2026
+- Actualizado: 8-dic-2026
 
 ## Términos de este archivo
 
@@ -819,7 +819,7 @@ salida = times[times >= ahora_utc][:168]   # ahora_utc como 'YYYYMMDDHH'
 |---|---|
 | El modelo y el GFS | «Proteja el cultivo», con la mañana sugerida |
 | Solo el modelo | «Proteja el cultivo», con la mañana sugerida |
-| Solo el GFS | «Revise el cultivo en los próximos 3 días» (nunca «no fumigue») |
+| Solo el GFS | «Revise su chacra esta semana» (nunca «no fumigue») |
 | Ninguno | Nivel bajo, con el orden de los caseríos |
 
 - El modelo nunca apaga un aviso del GFS. Su aporte es marcar avisos que el GFS no ve y ordenar los caseríos.
@@ -1184,7 +1184,7 @@ python train/probar_receta.py
 
 - Qué contiene: los términos del proyecto en orden alfabético, cada uno en una línea, con el nombre que usan los archivos cuando es otro.
 - Cuándo leerlo: ante cualquier término desconocido y antes de escribir un texto para el repo, la página o el video.
-- Actualizado: 6-dic-2026
+- Actualizado: 8-dic-2026
 
 ## Regla de uso
 
@@ -1218,7 +1218,7 @@ python train/probar_receta.py
 - **IC95.** Intervalo de confianza del 95 %.
 - **Índice de rancha del CIP** (en los archivos, `cip_85` o SimCast andino). Cuenta las horas con RH de 85 % o más y su T media, y las convierte en BU con la tabla de Fry (1983).
 - **Kaggle.** Plataforma de competencias donde se califica el modelo.
-- **Mensajes del producto.** «Proteja el cultivo» y «Revise el cultivo en los próximos 3 días»; nunca «no fumigue».
+- **Mensajes del producto.** «Proteja el cultivo» y «Revise su chacra esta semana»; nunca «no fumigue».
 - **Modelo, el** (también, el modelo del equipo). Convierte el GFS en mapas de 3 km de RH, T, U y V; nunca se le llama «la IA».
 - **Modo pesos y modo completo** (`AMANECER_MODO`). Los dos caminos del cuaderno; el primero usa los pesos guardados y el segundo reentrena todo.
 - **MOS** (Model Output Statistics). Regresión que corrige el GFS; el modelo tiene una global y una local.
@@ -1250,7 +1250,7 @@ python train/probar_receta.py
 
 - Qué contiene: las decisiones del equipo con fecha y razón, y las lecciones, es decir, lo que no hay que repetir.
 - Cuándo leerlo: antes de reabrir una decisión, de proponer una idea ya descartada o de repetir un paso que ya falló.
-- Actualizado: 6-dic-2026
+- Actualizado: 8-dic-2026
 
 ## Términos y fuentes de este archivo
 
@@ -1291,6 +1291,7 @@ python train/probar_receta.py
 - **6-dic, decisión. El repositorio oficial pasa a privado hasta el cierre.** El equipo sube ahí su trabajo desde el 6-dic y lo lee con las invitaciones del integrante dueño. Los pesos esperan a T02, `estaticos.npz` a T07 y `train/referencia_envio_final.zip`, con las predicciones del test, a T01. El martes 8-dic, después de marcar los envíos finales de Kaggle y con margen antes de las 23:59, el repositorio vuelve a público, porque las Bases piden un repositorio público (p. 4) y sin ese entregable no hay preselección. Así el código y el cuaderno quedan a la vista de otros equipos el menor tiempo posible antes del cierre (Bases, p. 6, regla 7c; Kaggle, sección 6b; `docs/equipo/01_reto_reglas_rubrica.md`). GitHub Pages no funciona en un repositorio privado con la cuenta gratuita, así que T23 va después de volverlo público.
 - **6-dic, pendiente. Qué GFS hace de piso en A.** Con el GFS tal cual salen 6 «Revise el cultivo en los próximos 3 días» y 1 «Proteja el cultivo»; con el GFS corregido por altura, solo Carachuco.
 - **6-dic, pendiente.** A o B, los umbrales de los 4 niveles y quién llama a la agencia agraria o al SENAMHI. Ver `docs/equipo/00_estado.md`.
+- **8-dic. Arreglos de la auditoría pensando en el cliente** (`work/producto/auditoria_web_2026-12-08.md`, fuera del repo). «Revise el cultivo en los próximos 3 días» pasa a «Revise su chacra esta semana», porque los 3 días no tenían fuente; el parte deja de decir «noches y mañanas húmedas», que contradecía al modelo; la página calcula el día en curso con el reloj y avisa si el dato tiene más de 24 h; los datos de ejemplo solo salen con `?demo`.
 
 ## Lo que no hay que repetir
 

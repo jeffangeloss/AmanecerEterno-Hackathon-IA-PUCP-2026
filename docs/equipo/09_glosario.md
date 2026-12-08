@@ -2,7 +2,7 @@
 
 - Qué contiene: los términos del proyecto en orden alfabético, cada uno en una línea, con el nombre que usan los archivos cuando es otro.
 - Cuándo leerlo: ante cualquier término desconocido y antes de escribir un texto para el repo, la página o el video.
-- Actualizado: 6-dic-2026
+- Actualizado: 8-dic-2026
 
 ## Regla de uso
 
@@ -36,7 +36,7 @@
 - **IC95.** Intervalo de confianza del 95 %.
 - **Índice de rancha del CIP** (en los archivos, `cip_85` o SimCast andino). Cuenta las horas con RH de 85 % o más y su T media, y las convierte en BU con la tabla de Fry (1983).
 - **Kaggle.** Plataforma de competencias donde se califica el modelo.
-- **Mensajes del producto.** «Proteja el cultivo» y «Revise el cultivo en los próximos 3 días»; nunca «no fumigue».
+- **Mensajes del producto.** «Proteja el cultivo» y «Revise su chacra esta semana»; nunca «no fumigue».
 - **Modelo, el** (también, el modelo del equipo). Convierte el GFS en mapas de 3 km de RH, T, U y V; nunca se le llama «la IA».
 - **Modo pesos y modo completo** (`AMANECER_MODO`). Los dos caminos del cuaderno; el primero usa los pesos guardados y el segundo reentrena todo.
 - **MOS** (Model Output Statistics). Regresión que corrige el GFS; el modelo tiene una global y una local.
